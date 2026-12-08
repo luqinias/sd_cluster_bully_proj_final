@@ -1,0 +1,830 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[brazilian]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\def\UrlBreaks{\do\/\do-\do_\do.}
+
+\input{equipe.tex}
+
+\definecolor{azul}{HTML}{0B3D6B}
+\definecolor{laranja}{HTML}{E07A10}
+\definecolor{verde}{HTML}{2E7D32}
+\definecolor{vermelho}{HTML}{C62828}
+\definecolor{cinza}{HTML}{F2F2F2}
+
+\lstdefinelanguage{Rust}{
+  keywords={fn,let,mut,pub,struct,enum,impl,match,if,else,return,for,in,async,await,move,use,mod,self,Self,true,false,loop,while,type,const},
+  sensitive=true, comment=[l]{//}, string=[b]",
+}
+\lstset{basicstyle=\ttfamily\footnotesize, keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{verde}, stringstyle=\color{laranja}, backgroundcolor=\color{cinza},
+  frame=single, rulecolor=\color{gray!50}, breaklines=true, columns=fixed, keepspaces=true,
+  showstringspaces=false, inputencoding=utf8, extendedchars=true,
+  literate={á}{{\'a}}1 {ã}{{\~a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ç}{{\c{c}}}1 {ê}{{\^e}}1 {õ}{{\~o}}1}
+
+\newcommand{\evid}[1]{{\small\nolinkurl{evidencias/#1}}}
+\newcommand{\arq}[1]{{\small\nolinkurl{#1}}}
+\sloppy
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small,labelfont=bf}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small FEELT37802 -- Sistemas Distribuídos (2026-2)}
+\rhead{\small Trabalho Final -- Eleição Bully}
+\cfoot{\small \thepage}
+
+\begin{document}
+
+% ======================================================================= CAPA
+\begin{titlepage}
+\centering
+{\large UNIVERSIDADE FEDERAL DE UBERLÂNDIA\\ Faculdade de Engenharia Elétrica\par}
+\vspace{0.6cm}
+{\large FEELT37802 -- Sistemas Distribuídos (2026-2)\par}
+{\large Prof. Renato Carrijo\par}
+\vspace{3.2cm}
+{\Huge\bfseries Trabalho Final\par}
+\vspace{0.4cm}
+{\LARGE Cluster Rust em contêineres com\\[2pt] Eleição de Líder Bully\par}
+\vspace{0.6cm}
+{\large Abordagem B -- do cluster ao algoritmo distribuído funcionando,\\ falhando e se recuperando\par}
+\vspace{2.6cm}
+{\large Equipe: \textbf{\NomeEquipe}\par}
+\vspace{0.3cm}
+{\footnotesize\begin{tabular}{clll}
+\toprule
+\textbf{N.} & \textbf{Integrante} & \textbf{Papel} & \textbf{Contribuição} \\
+\midrule
+\LinhasIntegrantes
+\bottomrule
+\end{tabular}}
+\vspace{0.2cm}
+
+{\large Líder (entrega): \LiderEquipe\par}
+\vfill
+{\large Uberlândia, 10 de dezembro de 2026\par}
+\vspace{0.4cm}
+{\small Repositório: \url{https://github.com/luqinias/sd_cluster_bully_proj_final}\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ======================================================================= INTRODUÇÃO
+\section*{Introdução}
+\addcontentsline{toc}{section}{Introdução}
+
+Este relatório documenta a implementação real do \textbf{algoritmo de eleição Bully}
+\cite{garcia1982} em um cluster de quatro processos Rust, cada um em seu próprio contêiner,
+atrás de um Nginx que é a única entrada, tudo orquestrado com Docker Compose. A arquitetura
+reaproveita a da Operação Sentinel \cite{sentinel} e a lógica do exemplo \arq{main.rs} das aulas
+7 e 8 \cite{aulas78}. A diferença é que, aqui, cada nó é um processo isolado que só se comunica
+por mensagens HTTP na rede, e não uma thread que troca mensagens por canais.
+
+O relatório segue as oito etapas do enunciado. \textbf{Cada afirmação aponta para um arquivo em
+\evid{}}, gerado pelos scripts do repositório. O professor pode reproduzir tudo com os comandos
+do \arq{README.md}:
+
+\begin{center}
+\arq{scripts/cluster.sh subir} $\rightarrow$ \arq{scripts/testar.sh} $\rightarrow$
+\arq{scripts/demo.sh} $\rightarrow$ \arq{scripts/experimento.sh todos} $\rightarrow$
+\arq{scripts/cluster.sh limpar}
+\end{center}
+
+% ======================================================================= ETAPA 1
+\section{Etapa 1 -- Equipe, abordagem escolhida e plano}
+
+\subsection{Integrantes e papéis}
+\begin{center}
+\begin{tabularx}{\textwidth}{clXX}
+\toprule
+\textbf{N.} & \textbf{Integrante} & \textbf{Papel} & \textbf{Contribuição principal} \\
+\midrule
+\LinhasIntegrantes
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Abordagem escolhida: B -- Eleição Bully}
+Escolhemos o Bully porque ele exercita, num único algoritmo, a detecção de falhas por
+batimento e tempo-limite, a troca de mensagens entre processos independentes e a recuperação
+automática depois de falhas. Esses comportamentos podem ser provocados de forma visível com
+\texttt{docker stop} e com falhas de rede. O algoritmo também tem limites claros (rede confiável,
+partição), o que permite experimentos em que o sistema falha de modo instrutivo e se liga
+diretamente aos teoremas FLP e CAP.
+
+\subsection{O que o sistema deve garantir e o que não vai garantir}
+\begin{center}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Garantimos (com rede confiável e falhas por parada)} & \textbf{Não garantimos} \\
+\midrule
+G1. Depois da queda do líder, todos os nós vivos passam a apontar o mesmo novo líder, o de maior
+número vivo, em até 3~s com os tempos padrão. &
+N1. Líder único quando a rede se parte: cada lado pode eleger o seu (\emph{split-brain}). \\
+G2. Quando o nó de maior número volta, ele retoma a liderança. &
+N2. Distinguir um nó lento de um nó morto: o tempo-limite é só uma suspeita. \\
+G3. Cada eleição fica registrada: quem perguntou, quem respondeu Ok e quem venceu. &
+N3. Tolerância a falhas bizantinas (nó que mente ou envia mensagens forjadas). \\
+G4. As rotas do protocolo não ficam expostas fora da rede interna. &
+N4. Alta disponibilidade da entrada: o Nginx é ponto único de falha. \\
+ & N5. Ausência de eleições desnecessárias (falsos positivos sob atraso). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Riscos e mitigação}
+\begin{center}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{\#} & \textbf{Risco} & \textbf{Como evitamos} \\
+\midrule
+R1 & Nginx sobe antes dos nós e o cluster ``parece quebrado''. & \emph{Health check} em cada nó
+(o próprio binário faz \texttt{GET /health}) e \texttt{depends\_on: condition: service\_healthy}. \\
+R2 & Tempo-limite curto demais gera eleições espúrias; longo demais deixa o sistema lento. &
+Tempos em variáveis de ambiente (\texttt{HEARTBEAT\_MS}, \texttt{LEADER\_TIMEOUT\_MS},
+\texttt{OK\_WAIT\_MS}, \texttt{COORD\_WAIT\_MS}); o experimento 4 mede o efeito. \\
+R3 & Medir tempos de eleição sem registro (``sem evidência, não vale''). & Log JSON por evento
+em cada nó, \arq{timeline.py} e scripts que gravam tudo em \evid{}. \\
+R4 & \texttt{docker stop} demorar 10~s porque o processo PID~1 ignora SIGTERM. & Tratamento
+de SIGTERM no binário e \texttt{init: true} no Compose. \\
+R5 & Ambiente sem \texttt{tc netem}. & Isolamento por \texttt{docker network disconnect}, que não
+depende do kernel (experimentos 3 e 5). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Plano e metodologia}
+Usamos a metodologia \emph{spec-driven} do Spec Kit, em quatro passos:
+\begin{enumerate}[nosep]
+\item constituição do projeto (\arq{.specify/memory/constitution.md}), com os princípios
+      não negociáveis retirados do enunciado;
+\item especificação com histórias de usuário e critérios de sucesso mensuráveis
+      (\arq{specs/001-cluster-bully-election/spec.md});
+\item pesquisa, plano, modelo de dados e contratos HTTP, com uma matriz de rastreabilidade
+      enunciado $\rightarrow$ artefato (\arq{research.md}, \S R10);
+\item lista de tarefas executada em ordem: cluster saudável $\rightarrow$ demonstração
+      $\rightarrow$ experimentos $\rightarrow$ documentação.
+\end{enumerate}
+
+% ======================================================================= ETAPA 2
+\section{Etapa 2 -- Arquitetura e contêineres (Compose)}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, minimum width=2.3cm, minimum height=1.05cm, align=center, font=\small},
+  no/.style={box, fill=blue!7},
+  spof/.style={box, fill=red!10, draw=vermelho, very thick},
+  >={Stealth[length=2.2mm]}]
+\node[box, fill=gray!10] (cli) at (4.2,2.9) {cliente \texttt{curl}};
+\node[spof] (ngx) at (4.2,0) {\textbf{nginx}\\1.27-alpine\\\footnotesize 10.77.0.10:80};
+\node[no] (n1) at (-1.2,-3.2) {\textbf{rust-1}\\\footnotesize NODE\_ID=1\\\footnotesize .11:8080};
+\node[no] (n2) at (2.4,-3.2) {\textbf{rust-2}\\\footnotesize NODE\_ID=2\\\footnotesize .12:8080};
+\node[no] (n3) at (6.0,-3.2) {\textbf{rust-3}\\\footnotesize NODE\_ID=3\\\footnotesize .13:8080};
+\node[no] (n4) at (9.6,-3.2) {\textbf{rust-4}\\\footnotesize NODE\_ID=4\\\footnotesize .14:8080};
+\draw[->, thick] (cli) -- node[left, pos=0.35, font=\footnotesize]{host 127.0.0.1:8080 (única porta publicada)} (ngx);
+\foreach \n in {n1,n2,n3,n4} \draw[->, azul] (ngx.south) -- (\n.north);
+\node[font=\footnotesize, azul, align=center] at (7.9,-0.9) {round-robin (\texttt{/estado}...)\\e rotas \texttt{/no/K/}};
+\draw[<->, laranja, thick] (n1) -- (n2);
+\draw[<->, laranja, thick] (n2) -- (n3);
+\draw[<->, laranja, thick] (n3) -- (n4);
+\draw[<->, laranja, thick] (n1.south) to[bend right=18] (n3.south);
+\draw[<->, laranja, thick] (n2.south) to[bend right=18] (n4.south);
+\draw[<->, laranja, thick] (n1.south) to[bend right=24] (n4.south);
+\node[font=\footnotesize, laranja] at (4.2,-5.35) {Batimento, Eleição/Ok, Coordenador (HTTP \texttt{POST /interno/*})};
+\begin{scope}[on background layer]
+\node[draw=gray, dashed, rounded corners, fit=(ngx)(n1)(n4)(n2), inner sep=0.45cm, label={[font=\footnotesize, anchor=north east]north east:rede \texttt{bully\_net} 10.77.0.0/24 (bridge)}] {};
+\end{scope}
+\node[font=\footnotesize, vermelho, align=left] at (0.3,0) {ponto único de falha:\\Nginx (entrada), host e\\daemon Docker, rede bridge};
+\end{tikzpicture}
+\caption{Arquitetura. Os nós usam a mesma imagem (\texttt{bully-node:1.0.0}) e diferem só por
+\texttt{NODE\_ID} e \texttt{PEERS}. Em vermelho, os pontos únicos de falha.}
+\label{fig:arq}
+\end{figure}
+
+\textbf{Decisões do \arq{docker-compose.yml}} (Anexo~A):
+\begin{itemize}[nosep]
+\item Rede própria \texttt{bully\_net} com IPs fixos. Assim, um nó reiniciado ou reconectado
+      volta com o mesmo endereço.
+\item Nomes de serviço \texttt{rust-1}\dots\texttt{rust-4}. \texttt{PEERS} lista os outros três
+      (ex.: nó~2: \texttt{1=rust-1:8080,3=rust-3:8080,4=rust-4:8080}).
+\item \emph{Health check} em todos os serviços. O Nginx usa \texttt{depends\_on} com
+      \texttt{condition: service\_healthy} para os quatro nós.
+\item Imagens com versão fixa: \texttt{nginx:1.27-alpine}, \texttt{rust:1.88-slim-bookworm},
+      \texttt{debian:bookworm-slim} e \texttt{alpine:3.20}. Nenhuma usa \texttt{latest}.
+\item Só a porta do Nginx é publicada, e apenas em \texttt{127.0.0.1}.
+\item \texttt{restart: "no"} nos nós: as quedas são provocadas de propósito.
+\item O contêiner \texttt{chaos}, com \texttt{tc netem}, fica no \emph{profile} \texttt{tools} e
+      só sobe sob demanda.
+\end{itemize}
+
+\textbf{Dockerfile em duas etapas} (\arq{rust-app/Dockerfile}, Anexo~B):
+\begin{enumerate}[nosep]
+\item A etapa de compilação faz cache das dependências e roda os testes unitários
+      (\texttt{cargo test}) antes de gerar o binário.
+\item A etapa de execução copia só o binário para uma \texttt{debian:bookworm-slim}, cria o
+      usuário \texttt{bully} (UID~10001) e executa com \texttt{USER bully}.
+\end{enumerate}
+O \texttt{HEALTHCHECK} usa o próprio binário (\texttt{bully-node -{}-healthcheck}), sem
+\texttt{curl} na imagem.
+
+\textbf{Ponto único de falha.} O Nginx é a única entrada. Se ele cair, os clientes perdem o acesso,
+mesmo que o algoritmo continue funcionando entre os nós. Aceitamos isso no laboratório porque:
+\begin{itemize}[nosep]
+\item o enunciado exige uma entrada única;
+\item o objeto de estudo é a eleição entre os nós, que não depende do Nginx;
+\item redundância (dois Nginx com IP virtual/keepalived, ou um balanceador gerenciado) só faria
+      sentido com várias máquinas.
+\end{itemize}
+O host, o daemon Docker e a rede \emph{bridge} também são pontos únicos (ver Etapa~7).
+
+\textbf{Evidência de que tudo está saudável} (\evid{etapa2-compose/compose-ps.txt}):
+\begin{lstlisting}
+SERVICE   IMAGE               STATUS                    PORTS
+nginx     nginx:1.27-alpine   Up 6 seconds (healthy)    127.0.0.1:8080->80/tcp
+rust-1    bully-node:1.0.0    Up 13 seconds (healthy)   8080/tcp
+rust-2    bully-node:1.0.0    Up 13 seconds (healthy)   8080/tcp
+rust-3    bully-node:1.0.0    Up 13 seconds (healthy)   8080/tcp
+rust-4    bully-node:1.0.0    Up 13 seconds (healthy)   8080/tcp
+\end{lstlisting}
+O arquivo \evid{etapa2-compose/imagens-usuarios-rede.txt} mostra:
+\begin{itemize}[nosep]
+\item o processo de cada nó rodando como \texttt{uid=10001(bully)};
+\item os IPs \texttt{10.77.0.10}--\texttt{.14};
+\item que só o Nginx publica porta no host.
+\end{itemize}
+
+% ======================================================================= ETAPA 3
+\section{Etapa 3 -- Nginx como entrada do cluster}
+
+O \arq{nginx/nginx.conf} (Anexo~C) comenta cada diretiva. Os pontos principais:
+\begin{itemize}[nosep]
+\item \textbf{\texttt{upstream nos}} com os quatro nós, em \emph{round-robin} (o padrão).
+      \texttt{zone} + \texttt{resolve} (Nginx $\geq$ 1.27.3) resolvem os nomes dinamicamente, e
+      \texttt{max\_fails=2 fail\_timeout=5s} tira um nó com falha do rodízio por 5~s.
+\item \textbf{\texttt{resolver 127.0.0.11 valid=1s}}: o DNS interno do Docker. Um nó reiniciado ou
+      reconectado é reencontrado sem recarregar o Nginx.
+\item \textbf{Rotas por nó} \texttt{/no/1/}\dots\texttt{/no/4/}: \texttt{rewrite} remove o prefixo e
+      \texttt{proxy\_pass http://\$alvo} usa uma variável. Assim o nome é resolvido por requisição,
+      e o Nginx sobe mesmo com um nó parado. Essas rotas não têm \emph{fallback}: se o nó estiver
+      parado, a resposta é 502, que é o comportamento esperado em teste.
+\item \textbf{Timeouts}: \texttt{proxy\_connect\_timeout 1s}, \texttt{proxy\_send\_timeout 2s} e
+      \texttt{proxy\_read\_timeout 2s}. Na rota geral, \texttt{proxy\_next\_upstream error timeout
+      http\_502 http\_503} tenta outro nó, no máximo 4 tentativas em até 4~s.
+\item \textbf{Bloqueio}: \texttt{location \textasciitilde{} \^{}/(no/[0-9]+/)?interno(/|\$)} devolve
+      403. As expressões regulares têm precedência sobre os prefixos, então nem \texttt{/no/2/interno/...}
+      passa.
+\item \textbf{Cabeçalhos} \texttt{X-Upstream} (qual nó atendeu) e \texttt{X-Request-Id}, e um log de
+      acesso com \texttt{upstream=} e \texttt{node=}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=2mm]}, xscale=0.92,
+  every node/.append style={fill=white, inner sep=1.5pt},
+  ll/.style={draw, fill=blue!7, rounded corners, minimum width=2.2cm, minimum height=0.6cm}]
+\node[ll] (c) at (-0.6,0) {curl (host)};
+\node[ll] (d) at (3.6,0) {Docker (porta)};
+\node[ll] (n) at (7.2,0) {nginx};
+\node[ll] (r) at (11.2,0) {rust-2 (axum)};
+\foreach \x in {c,d,n,r} \draw[gray, dashed] (\x.south) -- ++(0,-4.9);
+\draw[->] (-0.6,-0.9) -- node[above]{1. GET /no/2/estado} (3.6,-0.9);
+\draw[->] (3.6,-1.5) -- node[above]{2. 127.0.0.1:8080 $\to$ nginx:80} (7.2,-1.5);
+\draw[->] (7.2,-2.4) -- node[above, align=center]{3. casa \texttt{location /no/2/}; DNS: rust-2\\GET /estado $\to$ 10.77.0.12:8080} (11.2,-2.4);
+\node[draw, fill=yellow!15, align=left, anchor=west] at (11.35,-3.2) {4. trava Mutex, lê,\\solta, gera JSON};
+\draw[->] (11.2,-4.0) -- node[above]{5. 200 JSON (id=2, lider=4, \ldots)} (7.2,-4.0);
+\draw[->] (7.2,-4.6) -- node[above]{6. resposta + X-Upstream, X-Request-Id} (-0.6,-4.6);
+\end{tikzpicture}
+\caption{Caminho de uma requisição do \texttt{curl} até o nó e de volta.}
+\end{figure}
+
+\textbf{Evidências} (\evid{etapa3-nginx/}). Gerado por \arq{scripts/testar.sh}, que terminou com
+todas as verificações passando (\evid{etapa3-nginx/verificacoes.txt}):
+\begin{itemize}[nosep]
+\item \textbf{Round-robin} (\arq{round-robin.txt}): oito chamadas seguidas a \texttt{GET /estado}
+      foram atendidas pelos nós \textbf{4, 1, 2, 3, 4, 1, 2, 3}. O cabeçalho \texttt{X-Upstream}
+      mostrou \texttt{10.77.0.14}, \texttt{.11}, \texttt{.12}, \texttt{.13} em rodízio.
+\item \textbf{Rotas por nó} (\arq{rotas-por-no.txt}): \texttt{/no/K/estado} devolveu sempre
+      \texttt{id=K} (3 de 3 chamadas, para K = 1 a 4).
+\item \textbf{Bloqueio} (\arq{bloqueio-interno.txt}): \texttt{POST /interno/eleicao},
+      \texttt{/interno/coordenador} e \texttt{/no/2/interno/batimento} devolveram \textbf{403}.
+\item \textbf{Nó isolado} (\evid{exp3-isolamento-lider/visao-do-no-isolado.txt}):
+      \texttt{GET /no/4/estado} devolveu \textbf{502} quando o nó estava fora da rede.
+\end{itemize}
+
+% ======================================================================= ETAPA 4
+\section{Etapa 4 -- Nó Rust e protocolo do algoritmo}
+
+O código está em \arq{rust-app/}. Usamos só bibliotecas permitidas: \texttt{axum}, \texttt{tokio},
+\texttt{serde}/\texttt{serde\_json} e \texttt{reqwest}, este sem TLS. Nenhuma delas implementa
+eleição.
+\begin{itemize}[nosep]
+\item \arq{bully.rs}: o algoritmo, como máquina de estados pura, com 12 testes unitários.
+\item \arq{main.rs}: rede, rotas e laço de supervisão.
+\item \arq{config.rs}: lê as variáveis de ambiente.
+\item \arq{registro.rs}: log estruturado.
+\item \arq{mensagens.rs}: tipos das mensagens.
+\end{itemize}
+
+\subsection{Rotas e mensagens}
+\begin{center}
+\begin{tabularx}{\textwidth}{llXl}
+\toprule
+\textbf{Rota} & \textbf{Mensagem} & \textbf{Semântica} & \textbf{Resposta} \\
+\midrule
+\texttt{GET /health} & -- & processo vivo (usada pelo \emph{health check}) & 200 \\
+\texttt{GET /estado} & -- & \texttt{id}, \texttt{lider}, \texttt{eleicao\_em\_curso}, \texttt{papel}, contadores, tempos & 200 JSON \\
+\texttt{GET /registro} & -- & últimos N eventos do protocolo & 200 JSON \\
+\texttt{POST /interno/batimento} & Batimento & líder $\to$ todos, a cada \texttt{HEARTBEAT\_MS} & 204 \\
+\texttt{POST /interno/eleicao} & Eleição & candidato $\to$ cada nó \textbf{maior}; a resposta é o \textbf{Ok} & 200 \texttt{\{"tipo":"ok"\}} \\
+\texttt{POST /interno/coordenador} & Coordenador & vencedor $\to$ todos: ``sou o líder'' & 204 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Corpo das mensagens: \texttt{\{"de":2,"eleicao":"2-1"\}}. O identificador \texttt{<nó>-<seq>}
+existe só para rastrear a linha do tempo.
+
+\textbf{Decisão de projeto: o Ok é a resposta HTTP.} A Eleição é um \texttt{POST} com
+tempo-limite igual a \texttt{OK\_WAIT\_MS}. Só um nó vivo, alcançável e maior responde 200, e é
+exatamente isso que o Ok do Bully significa. Assim, a ``espera do Ok'' é o próprio tempo-limite da
+requisição, e não há estado extra para correlacionar (\arq{research.md}, \S R1).
+
+\subsection{Regras implementadas}
+Com os tempos padrão do exemplo da aula (batimento 250~ms, tempo-limite 900~ms, espera do Ok
+400~ms, espera do Coordenador 1500~ms):
+\begin{enumerate}[nosep,label=\textbf{R\arabic*.}]
+\item O líder envia Batimento a todos a cada 250~ms.
+\item Um seguidor sem batimento por mais de 900~ms registra \texttt{suspeita} e abre eleição.
+\item Abrir eleição é enviar Eleição, \textbf{em paralelo}, a todos os maiores e esperar 400~ms.
+\item Sem nenhum Ok, o nó vence e envia Coordenador a todos.
+\item Quem recebe Eleição de um nó menor responde Ok e abre a própria eleição, se ainda não abriu.
+\item Se recebeu Ok e o Coordenador não chegou em 1500~ms, o nó reabre a eleição.
+\item Quem recebe Coordenador de um nó maior o adota como líder.
+\item Ao iniciar, ou reiniciar, o nó abre eleição; o maior retoma a liderança.
+\item \emph{Contestação}: um nó maior que recebe Batimento ou Coordenador de um líder menor abre
+      eleição. Na prática, ele vence e se impõe.
+\item Batimento de um nó maior que o líder conhecido faz o receptor adotar esse nó maior.
+\end{enumerate}
+As regras R9 e R10 não mudam o caminho feliz. Elas garantem que, curada uma partição, o cluster
+volte a ter um só líder (experimentos 3 e 5).
+
+\subsection{Diagrama de sequência do caso principal}
+A Figura~\ref{fig:seq} reproduz a execução real da demonstração (\evid{demo/timeline.md}):
+o líder 4 cai, os nós percebem o silêncio, o nó 3 não recebe Ok e vence.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=1.8mm]},
+  every node/.append style={fill=white, inner sep=1.5pt},
+  hd/.style={draw, fill=blue!7, rounded corners, minimum width=1.4cm, minimum height=0.55cm, font=\small\bfseries},
+  nota/.style={draw, align=center, fill=yellow!20}]
+\foreach \i/\x in {1/0,2/3.5,3/7,4/10.5} {\node[hd] (h\i) at (\x,0) {N\i}; \draw[gray, dashed] (\x,-0.3) -- (\x,-10.2);}
+\node[draw=vermelho, fill=red!10, align=center] at (10.5,-0.9) {\texttt{docker stop} (t=0)};
+\draw[vermelho, thick] (10.25,-1.35) -- (10.75,-1.85); \draw[vermelho, thick] (10.25,-1.85) -- (10.75,-1.35);
+\node[nota] at (3.5,-2.4) {silêncio $>$ 900 ms: suspeita};
+\node[nota] at (7,-2.4) {suspeita};
+\draw[->, azul] (3.5,-3.2) -- node[above]{1. Eleição (2-1)} (7,-3.2);
+\draw[->, azul, dashed] (3.5,-3.8) -- node[above, pos=0.78]{1. Eleição (2-1)} (10.3,-3.8) node[right, text=vermelho, fill=none]{$\times$};
+\draw[->, azul, dashed] (7,-4.4) -- node[above]{1. Eleição (3-1)} (10.3,-4.4) node[right, text=vermelho, fill=none]{$\times$};
+\draw[->, verde, thick] (7,-5.0) -- node[above]{2. Ok} (3.5,-5.0);
+\draw[->, azul] (0,-5.6) -- node[above]{Eleição (1-1) a 2, 3 e 4} (3.5,-5.6);
+\draw[->, verde, thick] (3.5,-6.1) -- node[above]{Ok} (0,-6.1);
+\draw[->, verde, thick] (7,-6.6) -- node[above, pos=0.75]{Ok (do N3)} (0,-6.6);
+\node[nota, fill=gray!10] at (3.5,-7.45) {desiste e aguarda\\Coordenador};
+\node[nota, fill=gray!10] at (7,-7.45) {3. 400 ms sem Ok do N4:\\\textbf{N3 vence} (+1,215 s)};
+\draw[->, laranja, thick] (7,-8.3) -- node[above]{4. Coordenador (3-1)} (3.5,-8.3);
+\draw[->, laranja, thick] (7,-8.8) -- node[above, pos=0.75]{4. Coordenador (3-1)} (0,-8.8);
+\draw[->, laranja, dashed] (7,-9.3) -- node[above]{não entregue} (10.3,-9.3);
+\node[anchor=west] at (0.1,-9.85) {N1 e N2 passam a apontar \texttt{lider=3} (+1,217 s)};
+\draw[->, gray] (-0.9,-1.0) -- node[left, rotate=90, anchor=south]{tempo} (-0.9,-10.0);
+\end{tikzpicture}
+\caption{Sequência real da demonstração (tempos relativos ao primeiro evento da janela). O
+número na seta corresponde ao passo do algoritmo. As setas tracejadas para N4 não têm resposta.}
+\label{fig:seq}
+\end{figure}
+
+\subsection{Proteção do estado contra acesso simultâneo}
+Cada nó roda vários fluxos concorrentes no \emph{runtime} \texttt{tokio}:
+\begin{itemize}[nosep]
+\item os \emph{handlers} HTTP, que tratam várias mensagens ao mesmo tempo;
+\item o laço de supervisão (\emph{tique} a cada 50~ms);
+\item as tarefas de envio.
+\end{itemize}
+O estado (\texttt{EstadoNo}: líder, papel, fase da eleição, último batimento e contadores) fica em
+\textbf{um único \texttt{Mutex}} dentro de um \texttt{Arc}. A regra é:
+\begin{enumerate}[nosep]
+\item travar;
+\item chamar a máquina de estados, que devolve uma \texttt{Acao}
+      (\texttt{PerguntarMaiores}, \texttt{AnunciarCoordenador}, \texttt{EnviarBatimentos} ou
+      \texttt{Nenhuma});
+\item soltar a trava;
+\item só então fazer os envios HTTP, em tarefas separadas.
+\end{enumerate}
+A trava \textbf{nunca atravessa um \texttt{.await}}. Por isso não há \emph{deadlock} assíncrono nem
+estado lido pela metade, e uma mensagem lenta não bloqueia as outras:
+
+\begin{lstlisting}[language=Rust]
+async fn interno_eleicao(State(app): State<Compartilhado>, Json(m): Json<Mensagem>) -> Response {
+    let (responde_ok, acao) = app.estado.lock().unwrap()          // trava ...
+        .receber_eleicao(m.de, m.eleicao.clone(), Instant::now()); // ... decide ... solta
+    app.executar(acao);   // envios (Eleicao aos maiores) em tarefas tokio, fora da trava
+    if responde_ok { Json(RespostaOk { tipo: "ok".into(), de: app.cfg.id, eleicao: m.eleicao }).into_response() }
+    else { (StatusCode::CONFLICT, "...").into_response() }
+}
+\end{lstlisting}
+
+Como a máquina de estados não faz rede nem dorme, as regras podem ser testadas sem cluster. São 12
+testes unitários no \arq{bully.rs}, que rodam no \texttt{docker build}. Eles cobrem:
+\begin{itemize}[nosep]
+\item vitória sem Ok;
+\item espera do Coordenador e reinício da eleição;
+\item contestação;
+\item suspeita por silêncio;
+\item convergência depois de uma partição.
+\end{itemize}
+
+% ======================================================================= ETAPA 5
+\section{Etapa 5 -- Demonstração e evidências}
+
+O \arq{scripts/demo.sh} roda sem intervenção manual:
+\begin{enumerate}[nosep]
+\item sobe o cluster, se for preciso, e garante o estado de partida;
+\item mostra o líder inicial;
+\item derruba o líder com \texttt{docker compose stop rust-4};
+\item mede a convergência consultando \texttt{/no/K/estado} a cada 50~ms;
+\item religa o nó 4 e mede de novo;
+\item gera a linha do tempo a partir dos logs JSON dos nós.
+\end{enumerate}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{clclX}
+\toprule
+\textbf{Bloco} & \textbf{Ação} & \textbf{Líder} & \textbf{Convergência} & \textbf{Evidência} \\
+\midrule
+1 & cluster no ar & 4 & -- & \evid{demo/01-lider-inicial.txt} \\
+2 & \texttt{stop rust-4} & 3 & 1074 ms após a parada & \evid{demo/02-novo-lider.txt} \\
+3 & \texttt{start rust-4} & 4 & 345 ms após o \emph{start} & \evid{demo/03-lider-de-volta.txt} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Linha do tempo} (\evid{demo/timeline.md}, extraída de \evid{demo/logs-nos.jsonl} e
+ordenada pelo carimbo em microssegundos). Todos os contêineres usam o relógio do mesmo host, por
+isso os horários são comparáveis entre os nós.
+\begin{center}
+\begin{tabularx}{\textwidth}{lllXl}
+\toprule
+\textbf{Eleição} & \textbf{Quem perguntou} & \textbf{A quem} & \textbf{Quem respondeu Ok / sem resposta} & \textbf{Desfecho} \\
+\midrule
+2-1 (+0,813 s) & N2 (suspeita do 4) & 3, 4 & Ok: 3 / sem resposta: 4 (400 ms) & reconhece o 3 \\
+3-1 (+0,814 s) & N3 (suspeita do 4) & 4 & sem resposta: 4 (400 ms) & \textbf{N3 vence} \\
+1-1 (+0,840 s) & N1 (suspeita do 4) & 2, 3, 4 & Ok: 2, 3 / sem resposta: 4 & reconhece o 3 \\
+4-1 (+4,666 s) & N4 (contesta o 3) & ninguém (é o maior) & -- & \textbf{N4 vence} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A linha do tempo tem três blocos: \textbf{líder 4} $\to$ \textbf{líder 3} (N1 e N2 aderem 2~ms depois
+da vitória) $\to$ \textbf{líder 4} de volta (os três aderem 1~ms depois).
+
+Um detalhe observado nos logs: quando volta, o nó 4 recebe um Batimento do líder 3 \emph{antes} de
+terminar o \texttt{STARTUP\_DELAY\_MS} de 500~ms. Então sua eleição foi aberta pela regra de
+contestação (R9), e não pela regra de início (R8). O efeito é o mesmo: o maior se impõe.
+
+% ======================================================================= ETAPA 6
+\section{Etapa 6 -- Falhas e experimentos}
+
+Todos os experimentos seguem o mesmo procedimento, feito por \arq{scripts/experimento.sh N}:
+\begin{enumerate}[nosep]
+\item partir do cluster completo com o líder 4;
+\item \textbf{gravar a previsão} em \arq{previsao.md}, com horário, \emph{antes} de provocar a
+      falha;
+\item provocar a falha;
+\item amostrar o estado dos quatro nós (o nó isolado é consultado por dentro do próprio contêiner);
+\item medir a convergência de dois jeitos: pelo cliente (via Nginx) e pelos logs dos nós
+      (\texttt{timeline.py -{}-convergencia});
+\item restaurar o cluster e escrever \arq{resultado.md}.
+\end{enumerate}
+A matriz completa é \evid{MATRIZ_EXPERIMENTOS.md}. Fizemos os três experimentos exigidos (1, 2, 3)
+e mais dois (4, 5).
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{p{0.3cm}p{3.6cm}p{3.0cm}p{4.3cm}p{1.5cm}p{2.4cm}}
+\toprule
+\textbf{\#} & \textbf{Hipótese (resumo)} & \textbf{Procedimento} & \textbf{Esperado / observado} & \textbf{Veredito} & \textbf{Evidência} \\
+\midrule
+\endhead
+1 & Se o líder 4 morrer (SIGKILL), então 1--3 apontam o 3 em 1,0--1,5 s, porque 900 ms de silêncio (menos a fase do último batimento) + 400 ms de espera do Ok. &
+5 repetições de \texttt{kill -s SIGKILL rust-4}; religa. &
+Esperado 1,0--1,5 s. Obs.: líder 3 nas 5; logs: mín 1162, \textbf{média 1270}, máx 1385 ms (cliente: média 1319 ms). &
+confere & \evid{exp1-queda-lider/} \\
+\midrule
+2 & Se 4 e 3 morrerem juntos, então o 2 vence em $\approx$ o mesmo tempo do exp.~1 (e não o dobro), porque as Eleições aos maiores são paralelas. &
+3 repetições de \texttt{kill} em 3 e 4; religa. &
+Obs.: líder 2 nas 3; logs: mín 1167, \textbf{média 1243}, máx 1329 ms; vitórias do nó 1: 0. &
+confere & \evid{exp2-queda-lider-e-segundo/} \\
+\midrule
+3 & Se o líder 4 for isolado (vivo), então 1--3 elegem o 3 e o 4 continua líder: \textbf{dois líderes}; ao reconectar, o 4 contesta e volta a ser único, porque o Bully assume rede confiável. &
+\texttt{rede.sh isolar 4} (\texttt{network disconnect}) por 8 s; reconecta. &
+Obs.: 7 de 9 amostras com \textbf{dois líderes} ($\approx$10,1 s de \emph{split-brain} nos logs); líder único 96 ms após a reconexão efetiva. &
+confere & \evid{exp3-isolamento-lider/} \\
+\midrule
+4 & Se a saída do 4 atrasar 1500 ms ($>$ 900), então os outros suspeitam do 4 \textbf{vivo} (falso positivo) e elegem o 3; o 4 contesta; instabilidade até remover o atraso. &
+\texttt{rede.sh atrasar 4 1500} (\texttt{tc netem}) por 10 s; normaliza. &
+Obs.: 4 suspeitas do 4 vivo; oscilação 4$\to$3$\to$4$\to$3; 7/11 amostras com dois líderes; \textbf{0 contestações do 4} (diverge); volta ao 4 após normalizar. &
+confere parcialmente & \evid{exp4-atraso-lider/} \\
+\midrule
+5 & Se o nó 1 for isolado, então ele mesmo se declara líder (ninguém maior responde) e há dois líderes (1 e 4); ao reconectar, adota o 4. &
+\texttt{rede.sh isolar 1} por 6 s; reconecta. &
+Obs.: 7 de 7 amostras com dois líderes; nó 1 adota o 4 29 ms após a reconexão efetiva. &
+confere & \evid{exp5-isolamento-menor/} \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection*{Discussão dos resultados}
+
+\textbf{Exp.~1 e 2: o tempo de eleição é previsível.} O tempo medido é o tempo-limite (900~ms,
+contado a partir do último batimento, que chega até 250~ms antes da queda), mais a espera do Ok
+(400~ms), mais alguns milissegundos de mensagens. A previsão e a medição concordam: média de 1,27~s
+no exp.~1 e de 1,24~s no exp.~2.
+
+O exp.~2 confirmou que perder dois nós \emph{não} dobra o tempo, porque as Eleições aos maiores são
+enviadas em paralelo. O custo aparece em número de mensagens: o nó 1 pergunta a 2, 3 e 4; o nó 2
+pergunta a 3 e 4. No pior caso, o Bully troca $O(N^2)$ mensagens.
+
+\textbf{Exp.~3: \emph{split-brain} confirmado.} A Figura~\ref{fig:split} mostra, a partir dos
+logs, que os nós 4 e 3 se declararam líderes ao mesmo tempo durante $\approx$10,1~s. O nó 4,
+consultado por dentro do contêiner, informava \texttt{papel=lider} e \texttt{lider=4},
+enquanto a rota \texttt{/no/4/} do Nginx devolvia 502; ele não tinha como saber que tinha sido substituído
+(\evid{exp3-isolamento-lider/visao-do-no-isolado.txt}).
+
+Sobre a medição: o script registrou 1755~ms até a eleição do 3 e 722~ms até a cura. Esses valores
+incluem a latência dos próprios comandos \texttt{docker network disconnect/connect}, de
+0,5--0,7~s. Pelos logs, o último batimento chegou $\approx$35,877 e a eleição terminou 37,186, ou
+seja, 1,31~s, como no exp.~1. Entre a reconexão efetiva (47,240) e a vitória do 4 (47,335) passaram
+95~ms; a adesão de todos veio 1~ms depois.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize, x=0.95cm, y=0.55cm]
+\draw[->] (0,0) -- (13,0) node[right]{t (s)};
+\foreach \t in {0,2,4,6,8,10,12} \draw (\t,0.1) -- (\t,-0.1) node[below]{\t};
+\node[left] at (0,1) {N4}; \node[left] at (0,2) {N3}; \node[left] at (0,3) {N1, N2};
+% N4: lider todo o tempo
+\fill[blue!45] (0,0.7) rectangle (12.5,1.3); \node[white] at (6,1) {N4 se considera líder (isolado de 0,0 a 11,1 s)};
+% N3: seguidor ate 1.1, lider 1.1 - 11.2
+\fill[gray!30] (0,1.7) rectangle (1.08,2.3); \fill[orange!70] (1.08,1.7) rectangle (11.23,2.3); \fill[gray!30] (11.23,1.7) rectangle (12.5,2.3);
+\node at (6,2) {N3 líder};
+\fill[blue!20] (0,2.7) rectangle (1.08,3.3); \fill[orange!30] (1.08,2.7) rectangle (11.23,3.3); \fill[blue!20] (11.23,2.7) rectangle (12.5,3.3);
+\node at (6,3) {apontam o 3};
+\draw[vermelho, thick, dashed] (1.08,0.4) -- (1.08,3.8) node[above, align=center]{N3 vence\\(37,186)};
+\draw[verde, thick, dashed] (11.13,0.4) -- (11.13,3.8) node[above, align=center]{reconecta\\(47,240)};
+\draw[thick, vermelho] (1.08,4.7) -- node[above]{\textbf{dois líderes: $\approx$ 10,1 s}} (11.23,4.7);
+\draw[vermelho] (1.08,4.55) -- (1.08,4.85); \draw[vermelho] (11.23,4.55) -- (11.23,4.85);
+\end{tikzpicture}
+\caption{Experimento 3, reconstruído dos logs (\evid{exp3-isolamento-lider/timeline.md}). Origem:
+retorno do comando de isolamento (36,107). Azul: N4 líder; laranja: N3 líder e quem o segue.}
+\label{fig:split}
+\end{figure}
+
+\textbf{Exp.~4: o resultado divergiu da previsão em um ponto.} O falso positivo aconteceu como
+previsto: o nó 4 estava vivo e, mesmo assim, foi suspeito 4 vezes e substituído pelo 3. A linha do
+tempo mostra a oscilação 4 $\to$ 3 $\to$ 4 $\to$ 3: batimentos já enfileirados numa conexão TCP
+aberta antes do atraso chegaram 1,5~s depois e fizeram os nós readotarem o 4 por $\approx$1,3~s.
+
+Previmos também que o nó 4 contestaria a liderança do 3. Isso \textbf{não aconteceu}: 0 vitórias
+do 4. O motivo é que o \texttt{netem} atrasa \emph{toda} a saída do nó 4, inclusive o SYN-ACK e os
+ACKs do TCP. Os outros nós desistem da conexão antes (tempo-limite de 250--400~ms, menor que
+1500~ms). Então nenhuma requisição chega completa ao nó 4, e ele fica ``líder sozinho'' sem
+receber Eleição, Batimento nem Coordenador.
+
+O aprendizado é que um atraso \emph{assimétrico} (só na saída) se comporta, para o protocolo, como
+uma partição parcial. Ao remover o atraso, o primeiro batimento do 4 fez todos o readotarem.
+
+\textbf{Exp.~5: até o nó mais fraco vira líder.} Isolado, o nó 1 recebeu falha de conexão imediata
+de 2, 3 e 4 e se declarou líder em 1~ms. Para o Bully, ``ninguém maior respondeu'' e ``ninguém
+maior existe'' são indistinguíveis. Na reconexão, a regra R10 resolveu em 29~ms.
+
+\textbf{Medição: o que corrigimos ao longo do trabalho.} Numa primeira execução do exp.~5, a
+convergência vista pelo cliente foi de 2,8~s, enquanto os logs mostravam 138~ms. A causa era o
+cache de DNS do Nginx (\texttt{valid=5s}): a rota \texttt{/no/1/} ainda não enxergava o nó
+reconectado. Reduzimos para \texttt{valid=1s} e passamos a medir a convergência também pelos logs
+dos nós, que é a medida do algoritmo e não da entrada.
+
+% ======================================================================= ETAPA 7
+\section{Etapa 7 -- Análise, limites e ligação com a teoria}
+
+\textbf{O que acontece se a rede se partir?} Aparecem dois líderes. Os experimentos 3 e 5 mostram
+isso: 7 de 9 e 7 de 7 amostras com dois nós em \texttt{papel=lider}. O Bully assume canais
+confiáveis e falhas por parada \cite{garcia1982,tanenbaum2007}. Sob partição, cada lado aplica
+corretamente a regra ``o maior que eu consigo alcançar vence'' e elege o seu líder.
+
+A regra de contestação (R9/R10) faz o sistema convergir \emph{depois} da cura, em 96~ms no exp.~3,
+mas não evita os dois líderes \emph{durante} a partição. Para evitá-los, seria preciso exigir
+\textbf{quórum de maioria}, como o Raft faz \cite{ongaro2014}. Nesse caso, o lado minoritário
+(o nó 4 sozinho, ou o nó 1 sozinho) ficaria sem líder: perderia disponibilidade, mas não teria
+liderança dupla.
+
+\textbf{Por que o tempo-limite é uma suspeita, e não uma certeza?} Em um sistema assíncrono, não há
+limite conhecido para o atraso das mensagens. Silêncio pode significar queda, lentidão ou partição.
+O exp.~4 é a prova empírica: o nó 4 estava \emph{vivo} e foi declarado morto quatro vezes. Detectores
+de falha baseados em tempo-limite são, na classificação de Chandra e Toueg, \emph{não confiáveis}
+\cite{chandra1996}. A escolha do valor é um compromisso: 900~ms dá cerca de 3,6 batimentos de
+tolerância \cite{aulas78}. Um tempo-limite menor reage mais rápido a falhas reais (exp.~1) e gera
+mais falsos positivos (exp.~4).
+
+\textbf{Ligação com o FLP.} Fischer, Lynch e Paterson \cite{flp1985} provam que nenhum algoritmo
+determinístico garante consenso num sistema assíncrono se um único processo puder falhar. Eleger um
+líder único e acordado por todos é uma forma de consenso. Por isso o Bully só ``funciona'' porque
+assume \emph{sincronia parcial}: confia que 900~ms bastam para separar o vivo do morto. Quando essa
+suposição é violada (exp.~4), a garantia de acordo se perde, exatamente como o FLP prevê.
+
+\textbf{Ligação com o CAP.} Sob partição (P), o sistema precisa escolher entre consistência (C) e
+disponibilidade (A) \cite{brewer2000,gilbert2002}. O Bully, como implementado, escolhe \textbf{A}:
+os dois lados continuam com um líder e respondendo, e abrem mão de \textbf{C} (visões diferentes de
+quem é o líder). Nos exp.~3 e~5, \texttt{/estado} respondeu o tempo todo nos dois lados, mas com
+líderes diferentes. Uma variante CP (quórum) recusaria eleger líder no lado minoritário.
+
+\textbf{O que ainda é ponto único de falha:}
+\begin{itemize}[nosep]
+\item O \textbf{Nginx}: se ele cair, o cliente perde o acesso, embora a eleição continue.
+\item O \textbf{host único}, com o daemon Docker e a rede \emph{bridge}: todos os ``nós'' caem
+      juntos. As falhas não são independentes como em máquinas reais.
+\item O \textbf{disco}: não há estado persistente, e o líder é recalculado a cada início. Os logs,
+      porém, ficam no disco do host, e perdê-lo apaga a evidência.
+\item O \textbf{relógio do host}: ele torna as linhas do tempo comparáveis, o que não seria verdade
+      em máquinas distintas, onde seria preciso NTP ou um relógio lógico de Lamport \cite{lamport1978}.
+\end{itemize}
+
+\textbf{Tabela de garantias revista após os experimentos.}
+\begin{center}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Garantimos (confirmado)} & \textbf{Não garantimos (confirmado)} \\
+\midrule
+G1. Novo líder único entre os vivos em $\leq$ 3~s depois de uma queda por parada. Medido: 1,16--1,39~s
+(exp.~1), 1,17--1,33~s (exp.~2). &
+N1. Líder único sob partição: dois líderes por $\approx$10~s (exp.~3) e por 6~s (exp.~5). \\
+G2. O maior retoma a liderança ao voltar (demo, exp.~1 e~2, 8 de 8 retornos). &
+N2. Distinguir lento de morto: 4 suspeitas do nó 4 vivo (exp.~4). \\
+G3. Convergência para um só líder depois da cura da partição: 96~ms (exp.~3), 29~ms (exp.~5). Esta
+garantia foi \emph{acrescentada} após os experimentos, graças à regra de contestação. &
+N5. Estabilidade sob atraso maior que o tempo-limite: houve oscilação 4$\to$3$\to$4$\to$3
+(exp.~4). \\
+G4. Registro completo das eleições (todas as pastas \evid{exp*/timeline.md}). &
+N6 (novo). Que o líder substituído saiba disso: o nó isolado ou atrasado continua se achando
+líder (exp.~3 e~4). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ======================================================================= ETAPA 8
+\section{Etapa 8 -- Reflexão, uso de IA e colaboração}
+
+\textbf{O que funcionou.}
+\begin{itemize}[nosep]
+\item Separar o algoritmo (máquina de estados pura e testável) da rede deixou as regras do Bully
+      explícitas e verificáveis sem subir o cluster.
+\item Os logs JSON por evento e o \arq{timeline.py} transformaram cada execução em evidência.
+\item Gravar a previsão antes de cada experimento nos obrigou a raciocinar sobre os tempos.
+\end{itemize}
+
+\textbf{O que melhorar.} O amostrador por \texttt{docker exec} é lento, cerca de 0,3--1~s por
+rodada, para o nó isolado. Também seria útil repetir os experimentos de rede várias vezes para ter
+uma estatística, como fizemos nos exp.~1 e~2.
+
+\textbf{O que aprendemos (e onde perdemos tempo).}
+\begin{enumerate}[nosep]
+\item O processo PID~1 ignora SIGTERM. Sem tratar o sinal, \texttt{docker stop} levaria 10~s e
+      distorceria a medida.
+\item O cache de DNS do Nginx fazia a convergência parecer 20 vezes mais lenta do que era (2,8~s
+      contra 138~ms). Corrigimos o \texttt{valid} e passamos a medir também pelos logs.
+\item Eventos de nós diferentes no mesmo milissegundo apareciam fora de ordem causal. Passamos a
+      registrar microssegundos.
+\item O exp.~4 ensinou que um atraso só na saída equivale a uma partição parcial, e isso nenhum de
+      nós previu.
+\end{enumerate}
+
+\textbf{Declaração de uso de IA.} Usamos agentes de IA (Claude Code, com os comandos do Spec Kit)
+como apoio durante todo o desenvolvimento:
+\begin{itemize}[nosep]
+\item análise do enunciado;
+\item especificação, plano e tarefas;
+\item geração e revisão do código Rust, dos scripts bash/Python e da configuração do Docker e do
+      Nginx;
+\item execução dos testes e experimentos no ambiente de desenvolvimento (WSL2 + Docker);
+\item redação do README e deste relatório.
+\end{itemize}
+A equipe revisou e validou o conteúdo e é responsável por ele. Todos os números citados vêm de
+execuções reais registradas em \evid{}.
+
+\textbf{Colaboração.} O histórico do repositório mostra a evolução do trabalho em commits
+incrementais, desde a constituição do projeto até os experimentos (\evid{git-log.txt}, reproduzido
+no Anexo~D).
+
+% ======================================================================= CONCLUSÃO
+\section*{Conclusão}
+\addcontentsline{toc}{section}{Conclusão}
+Implementamos o algoritmo Bully em quatro processos Rust isolados em contêineres. Eles conversam
+apenas por HTTP, atrás de um Nginx que é a entrada única, e todo o ambiente sobe saudável com um
+comando. No caminho feliz, o sistema cumpre o que o Bully promete:
+\begin{itemize}[nosep]
+\item depois da queda do líder, um novo líder em $\approx$1,3~s;
+\item o maior nó retoma a liderança quando volta;
+\item cada eleição fica registrada, com quem perguntou, quem respondeu e quem venceu.
+\end{itemize}
+
+Os experimentos de falha mostraram também, com evidência, o que o Bully \emph{não} promete:
+\begin{itemize}[nosep]
+\item dois líderes durante partições;
+\item falsos positivos e oscilação quando a rede atrasa mais que o tempo-limite.
+\end{itemize}
+São as manifestações práticas dos teoremas FLP (detecção de falhas é suspeita) e CAP (sob partição,
+o Bully escolhe disponibilidade). O próximo passo natural seria exigir quórum de maioria, como no
+Raft, trocando disponibilidade do lado minoritário por um líder único garantido.
+
+% ======================================================================= REFERÊNCIAS
+\renewcommand{\refname}{Referências}
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{Referências}
+
+\bibitem{aulas78} CARRIJO, Renato. \textbf{Sistemas Distribuídos -- Aulas 7 e 8}: Unidades 4 e 5 --
+Tempo, Ordem e Consenso; Replicação e Falhas; Tópicos Modernos. Uberlândia: Universidade Federal de
+Uberlândia, Faculdade de Engenharia Elétrica, 2026. Notas de aula (FEELT37802). Inclui o exemplo
+\texttt{main.rs} (relógios de Lamport e eleição Bully).
+
+\bibitem{sentinel} CARRIJO, Renato. \textbf{Operação Sentinel}: cluster distribuído resiliente --
+roteiro prático em Docker. Uberlândia: Universidade Federal de Uberlândia, 2026. Roteiro de
+laboratório (FEELT37802).
+
+\bibitem{roteiros} CARRIJO, Renato. \textbf{Roteiros 01 e 02}: Nginx e Rust; Sistemas Distribuídos
+com múltiplos nós. Uberlândia: Universidade Federal de Uberlândia, 2026. Roteiros de laboratório
+(FEELT37802).
+
+\bibitem{garcia1982} GARCIA-MOLINA, Hector. Elections in a distributed computing system.
+\textbf{IEEE Transactions on Computers}, New York, v. C-31, n. 1, p. 48--59, jan. 1982.
+
+\bibitem{tanenbaum2007} TANENBAUM, Andrew S.; VAN STEEN, Maarten. \textbf{Sistemas distribuídos}:
+princípios e paradigmas. 2. ed. São Paulo: Pearson Prentice Hall, 2007.
+
+\bibitem{coulouris2013} COULOURIS, George; DOLLIMORE, Jean; KINDBERG, Tim; BLAIR, Gordon.
+\textbf{Sistemas distribuídos}: conceitos e projeto. 5. ed. Porto Alegre: Bookman, 2013.
+
+\bibitem{flp1985} FISCHER, Michael J.; LYNCH, Nancy A.; PATERSON, Michael S. Impossibility of
+distributed consensus with one faulty process. \textbf{Journal of the ACM}, New York, v. 32, n. 2,
+p. 374--382, abr. 1985.
+
+\bibitem{brewer2000} BREWER, Eric A. Towards robust distributed systems. In: ACM SYMPOSIUM ON
+PRINCIPLES OF DISTRIBUTED COMPUTING (PODC), 19., 2000, Portland. \textbf{Keynote}. New York: ACM, 2000.
+
+\bibitem{gilbert2002} GILBERT, Seth; LYNCH, Nancy. Brewer's conjecture and the feasibility of
+consistent, available, partition-tolerant web services. \textbf{ACM SIGACT News}, New York, v. 33,
+n. 2, p. 51--59, jun. 2002.
+
+\bibitem{chandra1996} CHANDRA, Tushar Deepak; TOUEG, Sam. Unreliable failure detectors for reliable
+distributed systems. \textbf{Journal of the ACM}, New York, v. 43, n. 2, p. 225--267, mar. 1996.
+
+\bibitem{lamport1978} LAMPORT, Leslie. Time, clocks, and the ordering of events in a distributed
+system. \textbf{Communications of the ACM}, New York, v. 21, n. 7, p. 558--565, jul. 1978.
+
+\bibitem{ongaro2014} ONGARO, Diego; OUSTERHOUT, John. In search of an understandable consensus
+algorithm. In: USENIX ANNUAL TECHNICAL CONFERENCE, 2014, Philadelphia. \textbf{Proceedings}
+[\ldots]. Berkeley: USENIX Association, 2014. p. 305--319.
+
+\end{thebibliography}
+
+% ======================================================================= ANEXOS
+\newpage
+\appendix
+\section*{Anexos}
+\addcontentsline{toc}{section}{Anexos}
+
+\subsection*{Anexo A -- \texttt{docker-compose.yml}}\label{an:compose}
+\lstinputlisting{../docker-compose.yml}
+
+\subsection*{Anexo B -- \texttt{rust-app/Dockerfile}}\label{an:dockerfile}
+\lstinputlisting{../rust-app/Dockerfile}
+
+\subsection*{Anexo C -- \texttt{nginx/nginx.conf}}\label{an:nginx}
+\lstinputlisting{../nginx/nginx.conf}
+
+\subsection*{Anexo D -- Histórico do repositório (\texttt{git log})}\label{an:git}
+\lstinputlisting{../evidencias/git-log.txt}
+
+\end{document}

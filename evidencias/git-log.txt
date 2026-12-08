@@ -1,0 +1,7 @@
+2df5c85 2026-12-08 03:44 Lucas  Experimentos de falha (5) com previsao, medicao pelos logs e matriz; evidencias da demo e dos testes
+5acf91f 2026-12-08 03:20 Lucas  Scripts de operacao, testes da entrada, demonstracao e linha do tempo das eleicoes
+a70c037 2026-12-08 03:17 Lucas  No Rust com algoritmo Bully, Dockerfile multi-stage, Compose com 4 nos e Nginx comentado
+0bd2ca6 2026-12-08 03:08 Lucas  Tarefas de implementacao (speckit-tasks)
+4e59462 2026-12-08 03:07 Lucas  Plano de implementacao: pesquisa, modelo de dados, contratos e quickstart
+09fccdb 2026-12-08 03:06 Lucas  Inicializa metodologia Spec Kit: constituicao e especificacao do cluster Bully
+119a4f0 2026-12-08 02:45 Lucas  first commit
