@@ -617,6 +617,13 @@ receber Eleição, Batimento nem Coordenador.
 O aprendizado é que um atraso \emph{assimétrico} (só na saída) se comporta, para o protocolo, como
 uma partição parcial. Ao remover o atraso, o primeiro batimento do 4 fez todos o readotarem.
 
+Este experimento \textbf{não é determinístico}. Ao validar o projeto a partir de um clone limpo do
+repositório, uma segunda execução registrou 2 suspeitas, 7 de 11 amostras com dois líderes e
+\textbf{1} contestação vencida pelo nó 4. Nessa vez, alguma mensagem chegou completa antes de a
+conexão expirar, e o veredito automático foi ``confere''. As evidências versionadas são as da
+primeira execução. A variação mostra que, sob atraso próximo dos tempos-limite, o comportamento
+depende de corridas de temporização na pilha TCP, e não só do algoritmo.
+
 \textbf{Exp.~5: até o nó mais fraco vira líder.} Isolado, o nó 1 recebeu falha de conexão imediata
 de 2, 3 e 4 e se declarou líder em 1~ms. Para o Bully, ``ninguém maior respondeu'' e ``ninguém
 maior existe'' são indistinguíveis. Na reconexão, a regra R10 resolveu em 29~ms.
