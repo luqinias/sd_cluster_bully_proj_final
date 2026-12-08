@@ -171,12 +171,11 @@ depende do kernel (experimentos 3 e 5). \\
 \subsection{Plano e metodologia}
 Usamos a metodologia \emph{spec-driven} do Spec Kit, em quatro passos:
 \begin{enumerate}[nosep]
-\item constituição do projeto (\arq{.specify/memory/constitution.md}), com os princípios
+\item constituição do projeto, com os princípios
       não negociáveis retirados do enunciado;
-\item especificação com histórias de usuário e critérios de sucesso mensuráveis
-      (\arq{specs/001-cluster-bully-election/spec.md});
+\item especificação com histórias de usuário e critérios de sucesso mensuráveis;
 \item pesquisa, plano, modelo de dados e contratos HTTP, com uma matriz de rastreabilidade
-      enunciado $\rightarrow$ artefato (\arq{research.md}, \S R10);
+      enunciado $\rightarrow$ artefato;
 \item lista de tarefas executada em ordem: cluster saudável $\rightarrow$ demonstração
       $\rightarrow$ experimentos $\rightarrow$ documentação.
 \end{enumerate}
@@ -362,7 +361,7 @@ existe só para rastrear a linha do tempo.
 \textbf{Decisão de projeto: o Ok é a resposta HTTP.} A Eleição é um \texttt{POST} com
 tempo-limite igual a \texttt{OK\_WAIT\_MS}. Só um nó vivo, alcançável e maior responde 200, e é
 exatamente isso que o Ok do Bully significa. Assim, a ``espera do Ok'' é o próprio tempo-limite da
-requisição, e não há estado extra para correlacionar (\arq{research.md}, \S R1).
+requisição, e não há estado extra para correlacionar.
 
 \subsection{Do exemplo da aula (\texttt{main.rs}) ao nó em contêiner}
 O \arq{main.rs} das aulas 7 e 8 \cite{aulas78} é um único programa com cinco \emph{threads}. Nele, a

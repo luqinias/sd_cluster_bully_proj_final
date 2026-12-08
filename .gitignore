@@ -21,3 +21,8 @@ relatorio/*.lot
 relatorio/*.fls
 relatorio/*.fdb_latexmk
 relatorio/*.synctex.gz
+
+# Artefatos gerados por agentes/ferramentas de apoio (Spec Kit, Claude Code): mantidos apenas localmente
+.claude/
+.specify/
+specs/

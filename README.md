@@ -10,7 +10,6 @@ interna do Docker Compose. Um **Nginx 1.27** é a única entrada.
 - Relatório (PDF): [`relatorio/relatorio.pdf`](relatorio/relatorio.pdf)
 - Evidências: [`evidencias/`](evidencias/) (matriz dos experimentos em
   [`evidencias/MATRIZ_EXPERIMENTOS.md`](evidencias/MATRIZ_EXPERIMENTOS.md))
-- Especificação e plano (Spec Kit): [`specs/001-cluster-bully-election/`](specs/001-cluster-bully-election/)
 
 ```text
                          host: 127.0.0.1:8080 (única porta publicada)
@@ -95,8 +94,7 @@ scripts/cluster.sh recuperar 4                                            # todo
 | POST | `/interno/coordenador` | vencedor → todos | **Coordenador**: "sou o novo líder" |
 
 As rotas `/interno/*` só respondem na rede interna. O Nginx devolve 403 para elas.
-O contrato completo está em
-[`specs/001-cluster-bully-election/contracts/`](specs/001-cluster-bully-election/contracts/).
+O contrato completo está no relatório (Etapa 4).
 
 ### Do exemplo da aula (`main.rs`) ao nó em contêiner
 
@@ -161,7 +159,6 @@ chaos/Dockerfile       alpine + iproute2 para o tc netem (experimento 4)
 scripts/               cluster.sh, testar.sh, demo.sh, experimento.sh, rede.sh, timeline.py, lib.sh
 evidencias/            saídas geradas pelos scripts (ver abaixo)
 relatorio/             relatorio.tex (fonte) e relatorio.pdf
-specs/, .specify/      artefatos da metodologia Spec Kit (constituição, especificação, plano, tarefas)
 ```
 
 ## Evidências
@@ -189,11 +186,13 @@ Rodar os scripts de novo sobrescreve as evidências com uma nova execução.
 
 ## Metodologia e uso de IA
 
-O desenvolvimento seguiu o **Spec Kit** (spec-driven development). A sequência foi:
+O desenvolvimento seguiu o **Spec Kit** (spec-driven development), nesta sequência:
 
-1. constituição do projeto: `.specify/memory/constitution.md`;
-2. especificação, pesquisa, plano, contratos e tarefas: `specs/001-cluster-bully-election/`;
+1. constituição do projeto (princípios tirados do enunciado);
+2. especificação, pesquisa, plano, contratos e tarefas;
 3. implementação.
+
+Esses artefatos de apoio ficaram fora do repositório: só o projeto em si é entregue.
 
 **Declaração de uso de IA:** usamos agentes de IA (Claude Code, com os comandos do Spec Kit) como
 apoio em todo o trabalho:
