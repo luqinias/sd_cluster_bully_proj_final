@@ -1,0 +1,21 @@
+[package]
+name = "bully-node"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.88"
+resolver = "3"
+description = "No do cluster com eleicao de lider Bully (FEELT37802 - Sistemas Distribuidos, UFU)"
+publish = false
+
+# Somente as bibliotecas permitidas pelo enunciado: axum, tokio, serde e um cliente HTTP.
+# Nenhuma delas implementa eleicao de lider: o algoritmo Bully esta em src/bully.rs.
+[dependencies]
+axum = { version = "0.7", default-features = false, features = ["http1", "json", "query", "tokio"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "signal", "sync"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+
+[profile.release]
+opt-level = 2
+strip = true
