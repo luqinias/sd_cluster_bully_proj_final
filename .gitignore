@@ -1,0 +1,23 @@
+# Material de apoio do professor (nao faz parte da entrega)
+contexto/
+sd_trabalho_final_cluster_lamport_bully.pdf
+
+# Rust
+rust-app/target/
+
+# Ambiente local
+.env
+.claude/settings.local.json
+__pycache__/
+*.pyc
+
+# Artefatos intermediarios do LaTeX
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.toc
+relatorio/*.lof
+relatorio/*.lot
+relatorio/*.fls
+relatorio/*.fdb_latexmk
+relatorio/*.synctex.gz
