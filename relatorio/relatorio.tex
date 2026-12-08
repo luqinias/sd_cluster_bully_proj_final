@@ -364,6 +364,36 @@ tempo-limite igual a \texttt{OK\_WAIT\_MS}. Só um nó vivo, alcançável e maio
 exatamente isso que o Ok do Bully significa. Assim, a ``espera do Ok'' é o próprio tempo-limite da
 requisição, e não há estado extra para correlacionar (\arq{research.md}, \S R1).
 
+\subsection{Do exemplo da aula (\texttt{main.rs}) ao nó em contêiner}
+O \arq{main.rs} das aulas 7 e 8 \cite{aulas78} é um único programa com cinco \emph{threads}. Nele, a
+``rede'' são canais \texttt{mpsc} na memória e a ``queda'' é um booleano compartilhado. O enunciado
+o define como \emph{referência de ideia} e proíbe nós como \emph{threads} de um mesmo programa. Por
+isso, a lógica do Bully foi levada, regra por regra, para processos separados que trocam HTTP:
+
+\begin{center}
+{\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{\texttt{main.rs} da aula} & \textbf{Neste projeto (\arq{rust-app/src/bully.rs})} \\
+\midrule
+\texttt{Kind::Heartbeat / Election / Ok / Coordinator} & Batimento, Eleição, Ok e Coordenador, como \texttt{POST /interno/...} (o Ok é a resposta HTTP 200 da Eleição) \\
+\texttt{start\_election}: envia \texttt{Election} só aos maiores & \texttt{iniciar\_eleicao}: mesma regra, com envios paralelos \\
+\texttt{tick}: batimento a cada 250~ms, suspeita após 900~ms, vitória sem Ok após 400~ms, reinício após 1500~ms & \texttt{tique} e \texttt{concluir\_espera\_ok}: mesmos valores, agora em variáveis de ambiente \\
+\texttt{handle}: \texttt{Election} $\to$ responde \texttt{Ok} e abre a própria eleição & \texttt{receber\_eleicao}: mesma regra \\
+\texttt{handle}: \texttt{Coordinator} $\to$ adota o remetente & \texttt{receber\_coordenador}: mesma regra (mais a contestação, se o remetente for menor) \\
+Nó ``volta'' (\texttt{was\_down}) e chama \texttt{start\_election} & Contêiner religado abre eleição ao iniciar \\
+\texttt{crashed[N]} (booleano compartilhado) & \texttt{docker stop}, \texttt{kill}, \texttt{network disconnect}, \texttt{tc netem} \\
+Canais \texttt{mpsc} entre \emph{threads} & HTTP na rede \texttt{bully\_net}, pelo nome do serviço (\texttt{rust-K}) \\
+Uma \emph{thread} por nó, sem estado compartilhado além dos canais & Um processo por contêiner; estado local em \texttt{Arc<Mutex<EstadoNo>{}>} \\
+\texttt{Log} compartilhado, ordenado no fim pelo relógio de Lamport & Log JSON por nó (\texttt{docker compose logs}), ordenado por horário do host em \textmu{}s \\
+\bottomrule
+\end{tabularx}}
+\end{center}
+
+O que acrescentamos foi só o que a passagem para uma rede real exige: tratar falha de conexão e
+tempo-limite de cada requisição, e as regras de contestação R9 e R10, sem as quais dois líderes
+não se resolvem depois de uma partição.
+
 \subsection{Regras implementadas}
 Com os tempos padrão do exemplo da aula (batimento 250~ms, tempo-limite 900~ms, espera do Ok
 400~ms, espera do Coordenador 1500~ms):

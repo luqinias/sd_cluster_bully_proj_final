@@ -98,6 +98,30 @@ As rotas `/interno/*` só respondem na rede interna. O Nginx devolve 403 para el
 O contrato completo está em
 [`specs/001-cluster-bully-election/contracts/`](specs/001-cluster-bully-election/contracts/).
 
+### Do exemplo da aula (`main.rs`) ao nó em contêiner
+
+O `main.rs` das aulas 7 e 8 é um único programa com cinco threads. Nele, a "rede" são canais
+`mpsc` na memória e a "queda" é um booleano compartilhado. O enunciado o define como *referência
+de ideia* e desconta nós feitos como threads de um mesmo programa. Por isso, a lógica foi levada,
+regra por regra, para processos separados que trocam HTTP:
+
+| `main.rs` da aula | Neste projeto (`rust-app/src/bully.rs`) |
+|---|---|
+| `Kind::Heartbeat / Election / Ok / Coordinator` | Batimento, Eleição, Ok e Coordenador, como `POST /interno/...` (o Ok é a resposta HTTP 200 da Eleição) |
+| `start_election`: envia `Election` só aos maiores | `iniciar_eleicao`: mesma regra, com envios paralelos |
+| `tick`: batimento a cada 250 ms, suspeita após 900 ms, vitória sem Ok após 400 ms, reinício após 1500 ms | `tique` e `concluir_espera_ok`: mesmos valores, agora em variáveis de ambiente |
+| `handle`: `Election` → responde `Ok` e abre a própria eleição | `receber_eleicao`: mesma regra |
+| `handle`: `Coordinator` → adota o remetente | `receber_coordenador`: mesma regra (mais a contestação, se o remetente for menor) |
+| Nó "volta" (`was_down`) e chama `start_election` | Contêiner religado abre eleição ao iniciar |
+| `crashed[N]` (booleano compartilhado) | `docker stop`, `kill`, `network disconnect`, `tc netem` |
+| Canais `mpsc` entre threads | HTTP na rede `bully_net`, pelo nome do serviço (`rust-K`) |
+| Uma thread por nó, sem estado compartilhado além dos canais | Um processo por contêiner; estado local em `Arc<Mutex<EstadoNo>>` |
+| `Log` compartilhado, ordenado no fim pelo relógio de Lamport | Log JSON por nó (`docker compose logs`), ordenado pelo horário do host em µs |
+
+O que acrescentamos foi só o que a passagem para uma rede real exige: tratar falha de conexão e
+tempo-limite de cada requisição, e a regra de contestação (item 7 abaixo), sem a qual dois líderes
+não se resolvem depois de uma partição.
+
 Regras implementadas (em [`rust-app/src/bully.rs`](rust-app/src/bully.rs)):
 
 1. O líder envia batimento a todos.
