@@ -1,0 +1,10 @@
+PASSOU  rota geral alterna entre os 4 nos (distintos: 4)
+PASSOU  /no/1/ chega sempre ao no 1 (3/3)
+PASSOU  /no/2/ chega sempre ao no 2 (3/3)
+PASSOU  /no/3/ chega sempre ao no 3 (3/3)
+PASSOU  /no/4/ chega sempre ao no 4 (3/3)
+PASSOU  POST /interno/eleicao bloqueado (403)
+PASSOU  POST /interno/coordenador bloqueado (403)
+PASSOU  POST /no/2/interno/batimento bloqueado (403)
+PASSOU  GET /health responde 200
+PASSOU  /estado traz lider e eleicao_em_curso

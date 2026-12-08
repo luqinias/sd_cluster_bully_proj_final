@@ -1,0 +1,12 @@
+GET /no/1/estado (chamada 1) -> id=1
+GET /no/1/estado (chamada 2) -> id=1
+GET /no/1/estado (chamada 3) -> id=1
+GET /no/2/estado (chamada 1) -> id=2
+GET /no/2/estado (chamada 2) -> id=2
+GET /no/2/estado (chamada 3) -> id=2
+GET /no/3/estado (chamada 1) -> id=3
+GET /no/3/estado (chamada 2) -> id=3
+GET /no/3/estado (chamada 3) -> id=3
+GET /no/4/estado (chamada 1) -> id=4
+GET /no/4/estado (chamada 2) -> id=4
+GET /no/4/estado (chamada 3) -> id=4

@@ -1,0 +1,10 @@
+# Bloco 3 - antigo lider de volta (2026-12-08T06:19:56.059Z)
+$ docker compose start rust-4   (levou 480 ms)
+convergencia: todos os 4 nos apontam o no 4 em 99 ms apos o start
+(tempo total desde o comando de start: 582 ms; inclui a subida do processo e STARTUP_DELAY_MS=500)
+
+$ estado de cada no
+no=1 lider=4 papel=seguidor eleicao_em_curso=false ms_desde_batimento=92
+no=2 lider=4 papel=seguidor eleicao_em_curso=false ms_desde_batimento=106
+no=3 lider=4 papel=seguidor eleicao_em_curso=false ms_desde_batimento=119
+no=4 lider=4 papel=lider eleicao_em_curso=false ms_desde_batimento=161

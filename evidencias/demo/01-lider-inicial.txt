@@ -1,0 +1,14 @@
+# Bloco 1 - lider inicial (2026-12-08T06:19:50.897Z)
+$ docker compose ps
+SERVICE   STATUS
+nginx     Up 3 minutes (healthy)
+rust-1    Up 17 seconds (healthy)
+rust-2    Up 17 seconds (healthy)
+rust-3    Up 17 seconds (healthy)
+rust-4    Up 17 seconds (healthy)
+
+$ estado de cada no (GET /no/K/estado)
+no=1 lider=4 papel=seguidor eleicao_em_curso=false ms_desde_batimento=10
+no=2 lider=4 papel=seguidor eleicao_em_curso=false ms_desde_batimento=25
+no=3 lider=4 papel=seguidor eleicao_em_curso=false ms_desde_batimento=41
+no=4 lider=4 papel=lider eleicao_em_curso=false ms_desde_batimento=16343

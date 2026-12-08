@@ -1,0 +1,3 @@
+POST /interno/eleicao -> HTTP 403
+POST /interno/coordenador -> HTTP 403
+POST /no/2/interno/batimento -> HTTP 403

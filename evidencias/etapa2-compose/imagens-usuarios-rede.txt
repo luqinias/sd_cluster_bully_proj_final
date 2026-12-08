@@ -1,0 +1,34 @@
+# imagens usadas (versoes fixas)
+bully-node:1.0.0
+bully-node:1.0.0
+bully-node:1.0.0
+bully-node:1.0.0
+nginx:1.27-alpine
+
+# usuario efetivo do processo em cada no (esperado: bully, uid 10001)
+rust-1: uid=10001(bully) gid=999(bully) groups=999(bully)
+rust-2: uid=10001(bully) gid=999(bully) groups=999(bully)
+rust-3: uid=10001(bully) gid=999(bully) groups=999(bully)
+rust-4: uid=10001(bully) gid=999(bully) groups=999(bully)
+
+# rede interna e enderecos
+
+bully-nginx-1 10.77.0.10/24
+bully-rust-1-1 10.77.0.11/24
+bully-rust-2-1 10.77.0.12/24
+bully-rust-3-1 10.77.0.13/24
+bully-rust-4-1 10.77.0.14/24
+
+# portas publicadas no host (esperado: somente 127.0.0.1:8080 -> nginx:80)
+bully-rust-1-1	8080/tcp
+bully-rust-3-1	8080/tcp
+bully-rust-2-1	8080/tcp
+bully-rust-4-1	8080/tcp
+bully-nginx-1	127.0.0.1:8080->80/tcp
+
+# health check de cada conteiner
+nginx: healthy
+rust-1: healthy
+rust-2: healthy
+rust-3: healthy
+rust-4: healthy
