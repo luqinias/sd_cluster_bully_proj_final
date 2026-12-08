@@ -3,6 +3,8 @@
 
 Uso:
     python3 scripts/timeline.py <logs.jsonl> [--titulo "texto"] [--lider-inicial N]
+    python3 scripts/timeline.py <logs.jsonl> --convergencia <t_ms> <lider> [ate_ms]
+        imprime quantos ms apos t_ms o ULTIMO no passou a apontar <lider> (medido nos logs)
 
 Entrada: uma linha JSON por evento, emitida por cada no (docker compose logs --no-log-prefix).
 Saida (Markdown, no stdout):
@@ -55,7 +57,11 @@ def carregar(caminho):
                 continue
             if "ts_ms" in ev and "evento" in ev:
                 eventos.append(ev)
-    eventos.sort(key=lambda e: (e["ts_ms"], e["no"]))
+    # Ordem: carimbo em microssegundos (relogio do mesmo host); empate -> ordem de chegada no log
+    # (que preserva a ordem local de cada no).
+    for i, ev in enumerate(eventos):
+        ev["_ord"] = (ev.get("ts_us", ev["ts_ms"] * 1000), i)
+    eventos.sort(key=lambda e: e["_ord"])
     return eventos
 
 
@@ -115,7 +121,13 @@ def blocos_lideranca(eventos):
             for b in blocos:
                 b["fechado"] = True
             blocos.append({"lider": ev["no"], "desde": ev, "adesoes": OrderedDict(), "fechado": False})
-        elif ev["evento"] == "lider_adotado" and blocos:
+        elif ev["evento"] == "lider_adotado":
+            if not blocos or blocos[-1]["lider"] != ev.get("de"):
+                # troca de lider sem vitoria na janela (ex.: readocao via Batimento atrasado)
+                for b in blocos:
+                    b["fechado"] = True
+                blocos.append({"lider": ev.get("de"), "desde": ev, "adesoes": OrderedDict(),
+                               "fechado": False, "readocao": True})
             b = blocos[-1]
             if ev.get("de") == b["lider"] and ev["no"] not in b["adesoes"]:
                 b["adesoes"][ev["no"]] = ev
@@ -126,14 +138,43 @@ def blocos_lideranca(eventos):
     return blocos
 
 
+def convergencia(eventos, t_ms, lider):
+    """ms entre t_ms e o instante em que o ultimo no passou (e ficou) a apontar `lider`."""
+    pior = 0
+    for no in sorted({e["no"] for e in eventos}):
+        evs = [e for e in eventos if e["no"] == no]
+        antes = [e for e in evs if e["ts_ms"] < t_ms]
+        depois = [e for e in evs if e["ts_ms"] >= t_ms]
+        if not depois:
+            continue  # nada mudou neste no depois de t_ms
+        ult_dif = max((i for i, e in enumerate(depois) if e.get("lider") != lider), default=None)
+        if ult_dif is None:
+            if antes and antes[-1].get("lider") == lider:
+                continue  # ja apontava o lider e nunca deixou de apontar
+            quando = depois[0]["ts_ms"]
+        elif ult_dif + 1 < len(depois):
+            quando = depois[ult_dif + 1]["ts_ms"]
+        else:
+            return -1  # este no terminou a janela sem apontar o lider
+        pior = max(pior, quando - t_ms)
+    return pior
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("arquivo")
     ap.add_argument("--titulo", default="Linha do tempo das eleicoes")
     ap.add_argument("--lider-inicial", type=int, default=None,
                     help="lider ja em exercicio no inicio da janela de logs (bloco 0)")
+    ap.add_argument("--convergencia", nargs="+", type=int, metavar="T_MS LIDER [ATE_MS]")
     args = ap.parse_args()
     eventos = carregar(args.arquivo)
+    if args.convergencia:
+        t_ms, lider = args.convergencia[0], args.convergencia[1]
+        if len(args.convergencia) > 2:
+            eventos = [e for e in eventos if e["ts_ms"] < args.convergencia[2]]
+        print(convergencia(eventos, t_ms, lider))
+        return
     out = sys.stdout.write
     out(f"# {args.titulo}\n\n")
     if not eventos:
@@ -149,7 +190,10 @@ def main():
         out(f"| 0 | **no {args.lider_inicial}** | antes da janela (lider inicial, todos o apontavam) | todos |\n")
     for i, b in enumerate(blocos_lideranca(eventos), 1):
         ades = ", ".join(f"no {n} ({rel(e)})" for n, e in b["adesoes"].items()) or "-"
-        out(f"| {i} | **no {b['lider']}** | {hora(b['desde'])} ({rel(b['desde'])}) | {ades} |\n")
+        quando = f"{hora(b['desde'])} ({rel(b['desde'])})"
+        if b.get("readocao"):
+            quando += " - readotado (sem nova eleicao)"
+        out(f"| {i} | **no {b['lider']}** | {quando} | {ades} |\n")
 
     out("\n## 2. Eleicoes (quem perguntou, quem respondeu, quem venceu)\n\n")
     out("| Eleicao | Aberta por | Inicio | Motivo | Perguntou a | Ok de | Sem resposta | Desfecho | Duracao |\n")

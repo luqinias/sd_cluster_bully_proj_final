@@ -1,0 +1,3 @@
+eleicao do lado majoritario (1,2,3 -> lider 3): 1790 ms apos o isolamento (cliente); 1755 ms (logs dos nos)
+amostras com dois lideres simultaneos: 7 de 9 (amostragem continua durante 8 s)
+convergencia para lider unico 4 apos reconectar: 722 ms (logs dos nos); 1206 ms (observada pelo cliente via Nginx)

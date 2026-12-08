@@ -16,6 +16,9 @@ pub struct Evento {
     pub ts: String,
     /// mesmo horario em ms desde a epoca Unix (facilita calculos)
     pub ts_ms: u128,
+    /// mesmo horario em microssegundos: ordena eventos de nos diferentes no mesmo milissegundo
+    /// (todos os conteineres leem o relogio do mesmo host)
+    pub ts_us: u128,
     pub no: u32,
     pub evento: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -46,11 +49,15 @@ pub struct Campos {
     pub detalhe: String,
 }
 
-pub fn agora_ms() -> u128 {
+pub fn agora_us() -> u128 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
-        .as_millis()
+        .as_micros()
+}
+
+pub fn agora_ms() -> u128 {
+    agora_us() / 1000
 }
 
 /// Converte ms desde a epoca em "AAAA-MM-DDTHH:MM:SS.mmmZ" (algoritmo de datas civis de H. Hinnant).
@@ -86,10 +93,12 @@ impl Registro {
     }
 
     pub fn anotar(&mut self, evento: &'static str, lider: Option<u32>, c: Campos) {
-        let ms = agora_ms();
+        let us = agora_us();
+        let ms = us / 1000;
         let ev = Evento {
             ts: iso(ms),
             ts_ms: ms,
+            ts_us: us,
             no: self.no,
             evento,
             de: c.de,

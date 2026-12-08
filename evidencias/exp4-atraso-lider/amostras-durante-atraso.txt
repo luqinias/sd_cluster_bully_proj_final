@@ -1,0 +1,11 @@
+[atraso] + 0.00s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[atraso] + 0.96s | no1: lider=4 candidato (em eleicao) | no2: lider=4 candidato (em eleicao) | no3: lider=4 candidato (em eleicao) | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[atraso] + 1.89s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[atraso] + 2.87s | no1: lider=4 candidato (em eleicao) | no2: lider=4 candidato (em eleicao) | no3: lider=4 candidato (em eleicao) | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[atraso] + 3.78s | no1: lider=3 seguidor | no2: lider=3 seguidor | no3: lider=3 lider | no4: lider=4 lider | nos_que_se_declaram_lider=2
+[atraso] + 4.66s | no1: lider=3 seguidor | no2: lider=3 seguidor | no3: lider=3 lider | no4: lider=4 lider | nos_que_se_declaram_lider=2
+[atraso] + 5.58s | no1: lider=3 seguidor | no2: lider=3 seguidor | no3: lider=3 lider | no4: lider=4 lider | nos_que_se_declaram_lider=2
+[atraso] + 6.49s | no1: lider=3 seguidor | no2: lider=3 seguidor | no3: lider=3 lider | no4: lider=4 lider | nos_que_se_declaram_lider=2
+[atraso] + 7.40s | no1: lider=3 seguidor | no2: lider=3 seguidor | no3: lider=3 lider | no4: lider=4 lider | nos_que_se_declaram_lider=2
+[atraso] + 8.31s | no1: lider=3 seguidor | no2: lider=3 seguidor | no3: lider=3 lider | no4: lider=4 lider | nos_que_se_declaram_lider=2
+[atraso] + 9.22s | no1: lider=3 seguidor | no2: lider=3 seguidor | no3: lider=3 lider | no4: lider=4 lider | nos_que_se_declaram_lider=2

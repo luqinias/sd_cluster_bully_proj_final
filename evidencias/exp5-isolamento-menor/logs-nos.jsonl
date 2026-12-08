@@ -1,0 +1,13 @@
+{"ts":"2026-12-08T06:44:25.556Z","ts_ms":1796712265556,"ts_us":1796712265556396,"no":1,"evento":"suspeita","de":4,"lider":4,"detalhe":"lider 4 em silencio por 917 ms"}
+{"ts":"2026-12-08T06:44:25.556Z","ts_ms":1796712265556,"ts_us":1796712265556424,"no":1,"evento":"eleicao_inicio","eleicao":"1-13","lider":4,"detalhe":"motivo=suspeita de falha do lider 4; pergunta aos maiores [2, 3, 4]"}
+{"ts":"2026-12-08T06:44:25.556Z","ts_ms":1796712265556,"ts_us":1796712265556433,"no":1,"evento":"eleicao_enviada","para":2,"eleicao":"1-13","lider":4}
+{"ts":"2026-12-08T06:44:25.556Z","ts_ms":1796712265556,"ts_us":1796712265556434,"no":1,"evento":"eleicao_enviada","para":3,"eleicao":"1-13","lider":4}
+{"ts":"2026-12-08T06:44:25.556Z","ts_ms":1796712265556,"ts_us":1796712265556435,"no":1,"evento":"eleicao_enviada","para":4,"eleicao":"1-13","lider":4}
+{"ts":"2026-12-08T06:44:25.557Z","ts_ms":1796712265557,"ts_us":1796712265557454,"no":1,"evento":"sem_resposta","de":2,"eleicao":"1-13","lider":4,"detalhe":"falha de conexao (no parado ou isolado)"}
+{"ts":"2026-12-08T06:44:25.557Z","ts_ms":1796712265557,"ts_us":1796712265557467,"no":1,"evento":"sem_resposta","de":3,"eleicao":"1-13","lider":4,"detalhe":"falha de conexao (no parado ou isolado)"}
+{"ts":"2026-12-08T06:44:25.557Z","ts_ms":1796712265557,"ts_us":1796712265557469,"no":1,"evento":"sem_resposta","de":4,"eleicao":"1-13","lider":4,"detalhe":"falha de conexao (no parado ou isolado)"}
+{"ts":"2026-12-08T06:44:25.557Z","ts_ms":1796712265557,"ts_us":1796712265557470,"no":1,"evento":"vitoria","eleicao":"1-13","lider":1,"detalhe":"nenhum maior respondeu Ok"}
+{"ts":"2026-12-08T06:44:25.557Z","ts_ms":1796712265557,"ts_us":1796712265557975,"no":1,"evento":"coordenador_nao_entregue","para":2,"eleicao":"1-13","lider":1,"detalhe":"falha de conexao (no parado ou isolado)"}
+{"ts":"2026-12-08T06:44:25.558Z","ts_ms":1796712265558,"ts_us":1796712265558027,"no":1,"evento":"coordenador_nao_entregue","para":3,"eleicao":"1-13","lider":1,"detalhe":"falha de conexao (no parado ou isolado)"}
+{"ts":"2026-12-08T06:44:25.558Z","ts_ms":1796712265558,"ts_us":1796712265558054,"no":1,"evento":"coordenador_nao_entregue","para":4,"eleicao":"1-13","lider":1,"detalhe":"falha de conexao (no parado ou isolado)"}
+{"ts":"2026-12-08T06:44:32.188Z","ts_ms":1796712272188,"ts_us":1796712272188979,"no":1,"evento":"lider_adotado","de":4,"lider":4,"detalhe":"via Batimento; anterior=Some(1)"}

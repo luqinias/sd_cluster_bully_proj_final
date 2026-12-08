@@ -1,0 +1,11 @@
+[normal] + 0.00s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[normal] + 0.19s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[normal] + 0.39s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[normal] + 0.58s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[normal] + 0.78s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[normal] + 0.97s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[normal] + 1.16s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[normal] + 1.35s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[normal] + 1.55s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[normal] + 1.74s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1
+[normal] + 1.93s | no1: lider=4 seguidor | no2: lider=4 seguidor | no3: lider=4 seguidor | no4: lider=4 lider | nos_que_se_declaram_lider=1

@@ -1,46 +1,47 @@
-{"ts":"2026-12-08T06:19:51.155Z","ts_ms":1796710791155,"no":4,"evento":"encerramento","lider":4,"detalhe":"sinal de parada recebido"}
-{"ts":"2026-12-08T06:19:55.942Z","ts_ms":1796710795942,"no":4,"evento":"inicio","lider":null,"detalhe":"pares=[1, 2, 3] heartbeat_ms=250 leader_timeout_ms=900 ok_wait_ms=400 coord_wait_ms=1500"}
-{"ts":"2026-12-08T06:19:55.970Z","ts_ms":1796710795970,"no":4,"evento":"contestacao","de":3,"lider":null,"detalhe":"no 3 se apresenta como lider, mas 4 e maior e esta vivo"}
-{"ts":"2026-12-08T06:19:55.970Z","ts_ms":1796710795970,"no":4,"evento":"eleicao_inicio","eleicao":"4-1","lider":null,"detalhe":"motivo=contesta lideranca do no 3; pergunta aos maiores []"}
-{"ts":"2026-12-08T06:19:55.970Z","ts_ms":1796710795970,"no":4,"evento":"vitoria","eleicao":"4-1","lider":4,"detalhe":"nao ha nos maiores"}
-{"ts":"2026-12-08T06:19:55.972Z","ts_ms":1796710795972,"no":4,"evento":"coordenador_enviado","para":1,"eleicao":"4-1","lider":4}
-{"ts":"2026-12-08T06:19:55.972Z","ts_ms":1796710795972,"no":4,"evento":"coordenador_enviado","para":3,"eleicao":"4-1","lider":4}
-{"ts":"2026-12-08T06:19:55.972Z","ts_ms":1796710795972,"no":4,"evento":"coordenador_enviado","para":2,"eleicao":"4-1","lider":4}
-{"ts":"2026-12-08T06:19:51.913Z","ts_ms":1796710791913,"no":2,"evento":"eleicao_recebida","de":1,"eleicao":"1-1","lider":4}
-{"ts":"2026-12-08T06:19:51.913Z","ts_ms":1796710791913,"no":2,"evento":"ok_enviado","para":1,"eleicao":"1-1","lider":4}
-{"ts":"2026-12-08T06:19:51.913Z","ts_ms":1796710791913,"no":2,"evento":"eleicao_inicio","eleicao":"2-1","lider":4,"detalhe":"motivo=recebeu Eleicao do no 1; pergunta aos maiores [3, 4]"}
-{"ts":"2026-12-08T06:19:51.913Z","ts_ms":1796710791913,"no":2,"evento":"eleicao_enviada","para":3,"eleicao":"2-1","lider":4}
-{"ts":"2026-12-08T06:19:51.913Z","ts_ms":1796710791913,"no":2,"evento":"eleicao_enviada","para":4,"eleicao":"2-1","lider":4}
-{"ts":"2026-12-08T06:19:52.314Z","ts_ms":1796710792314,"no":2,"evento":"ok_recebido","de":3,"eleicao":"2-1","lider":4}
-{"ts":"2026-12-08T06:19:52.314Z","ts_ms":1796710792314,"no":2,"evento":"sem_resposta","de":4,"eleicao":"2-1","lider":4,"detalhe":"tempo-limite de 400 ms"}
-{"ts":"2026-12-08T06:19:52.314Z","ts_ms":1796710792314,"no":2,"evento":"aguarda_coordenador","eleicao":"2-1","lider":4,"detalhe":"Ok de [3]"}
-{"ts":"2026-12-08T06:19:52.316Z","ts_ms":1796710792316,"no":2,"evento":"coordenador_recebido","de":3,"eleicao":"3-1","lider":4}
-{"ts":"2026-12-08T06:19:52.316Z","ts_ms":1796710792316,"no":2,"evento":"lider_adotado","de":3,"eleicao":"2-1","lider":3,"detalhe":"via Coordenador; anterior=Some(4)"}
-{"ts":"2026-12-08T06:19:55.972Z","ts_ms":1796710795972,"no":2,"evento":"coordenador_recebido","de":4,"eleicao":"4-1","lider":3}
-{"ts":"2026-12-08T06:19:55.972Z","ts_ms":1796710795972,"no":2,"evento":"lider_adotado","de":4,"lider":4,"detalhe":"via Coordenador; anterior=Some(3)"}
-{"ts":"2026-12-08T06:19:51.913Z","ts_ms":1796710791913,"no":3,"evento":"eleicao_recebida","de":1,"eleicao":"1-1","lider":4}
-{"ts":"2026-12-08T06:19:51.913Z","ts_ms":1796710791913,"no":3,"evento":"ok_enviado","para":1,"eleicao":"1-1","lider":4}
-{"ts":"2026-12-08T06:19:51.913Z","ts_ms":1796710791913,"no":3,"evento":"eleicao_inicio","eleicao":"3-1","lider":4,"detalhe":"motivo=recebeu Eleicao do no 1; pergunta aos maiores [4]"}
-{"ts":"2026-12-08T06:19:51.913Z","ts_ms":1796710791913,"no":3,"evento":"eleicao_enviada","para":4,"eleicao":"3-1","lider":4}
-{"ts":"2026-12-08T06:19:51.914Z","ts_ms":1796710791914,"no":3,"evento":"eleicao_recebida","de":2,"eleicao":"2-1","lider":4}
-{"ts":"2026-12-08T06:19:51.914Z","ts_ms":1796710791914,"no":3,"evento":"ok_enviado","para":2,"eleicao":"2-1","lider":4}
-{"ts":"2026-12-08T06:19:52.315Z","ts_ms":1796710792315,"no":3,"evento":"sem_resposta","de":4,"eleicao":"3-1","lider":4,"detalhe":"tempo-limite de 400 ms"}
-{"ts":"2026-12-08T06:19:52.315Z","ts_ms":1796710792315,"no":3,"evento":"vitoria","eleicao":"3-1","lider":3,"detalhe":"nenhum maior respondeu Ok"}
-{"ts":"2026-12-08T06:19:52.316Z","ts_ms":1796710792316,"no":3,"evento":"coordenador_enviado","para":2,"eleicao":"3-1","lider":3}
-{"ts":"2026-12-08T06:19:52.317Z","ts_ms":1796710792317,"no":3,"evento":"coordenador_enviado","para":1,"eleicao":"3-1","lider":3}
-{"ts":"2026-12-08T06:19:52.716Z","ts_ms":1796710792716,"no":3,"evento":"coordenador_nao_entregue","para":4,"eleicao":"3-1","lider":3,"detalhe":"tempo-limite de 400 ms"}
-{"ts":"2026-12-08T06:19:55.972Z","ts_ms":1796710795972,"no":3,"evento":"coordenador_recebido","de":4,"eleicao":"4-1","lider":3}
-{"ts":"2026-12-08T06:19:55.972Z","ts_ms":1796710795972,"no":3,"evento":"lider_adotado","de":4,"lider":4,"detalhe":"via Coordenador; anterior=Some(3)"}
-{"ts":"2026-12-08T06:19:51.911Z","ts_ms":1796710791911,"no":1,"evento":"suspeita","de":4,"lider":4,"detalhe":"lider 4 em silencio por 917 ms"}
-{"ts":"2026-12-08T06:19:51.911Z","ts_ms":1796710791911,"no":1,"evento":"eleicao_inicio","eleicao":"1-1","lider":4,"detalhe":"motivo=suspeita de falha do lider 4; pergunta aos maiores [2, 3, 4]"}
-{"ts":"2026-12-08T06:19:51.911Z","ts_ms":1796710791911,"no":1,"evento":"eleicao_enviada","para":2,"eleicao":"1-1","lider":4}
-{"ts":"2026-12-08T06:19:51.911Z","ts_ms":1796710791911,"no":1,"evento":"eleicao_enviada","para":3,"eleicao":"1-1","lider":4}
-{"ts":"2026-12-08T06:19:51.911Z","ts_ms":1796710791911,"no":1,"evento":"eleicao_enviada","para":4,"eleicao":"1-1","lider":4}
-{"ts":"2026-12-08T06:19:52.312Z","ts_ms":1796710792312,"no":1,"evento":"ok_recebido","de":2,"eleicao":"1-1","lider":4}
-{"ts":"2026-12-08T06:19:52.312Z","ts_ms":1796710792312,"no":1,"evento":"ok_recebido","de":3,"eleicao":"1-1","lider":4}
-{"ts":"2026-12-08T06:19:52.312Z","ts_ms":1796710792312,"no":1,"evento":"sem_resposta","de":4,"eleicao":"1-1","lider":4,"detalhe":"tempo-limite de 400 ms"}
-{"ts":"2026-12-08T06:19:52.312Z","ts_ms":1796710792312,"no":1,"evento":"aguarda_coordenador","eleicao":"1-1","lider":4,"detalhe":"Ok de [2, 3]"}
-{"ts":"2026-12-08T06:19:52.316Z","ts_ms":1796710792316,"no":1,"evento":"coordenador_recebido","de":3,"eleicao":"3-1","lider":4}
-{"ts":"2026-12-08T06:19:52.316Z","ts_ms":1796710792316,"no":1,"evento":"lider_adotado","de":3,"eleicao":"1-1","lider":3,"detalhe":"via Coordenador; anterior=Some(4)"}
-{"ts":"2026-12-08T06:19:55.972Z","ts_ms":1796710795972,"no":1,"evento":"coordenador_recebido","de":4,"eleicao":"4-1","lider":3}
-{"ts":"2026-12-08T06:19:55.972Z","ts_ms":1796710795972,"no":1,"evento":"lider_adotado","de":4,"lider":4,"detalhe":"via Coordenador; anterior=Some(3)"}
+{"ts":"2026-12-08T06:42:30.315Z","ts_ms":1796712150315,"ts_us":1796712150315060,"no":2,"evento":"suspeita","de":4,"lider":4,"detalhe":"lider 4 em silencio por 913 ms"}
+{"ts":"2026-12-08T06:42:30.315Z","ts_ms":1796712150315,"ts_us":1796712150315091,"no":2,"evento":"eleicao_inicio","eleicao":"2-1","lider":4,"detalhe":"motivo=suspeita de falha do lider 4; pergunta aos maiores [3, 4]"}
+{"ts":"2026-12-08T06:42:30.315Z","ts_ms":1796712150315,"ts_us":1796712150315094,"no":2,"evento":"eleicao_enviada","para":3,"eleicao":"2-1","lider":4}
+{"ts":"2026-12-08T06:42:30.315Z","ts_ms":1796712150315,"ts_us":1796712150315095,"no":2,"evento":"eleicao_enviada","para":4,"eleicao":"2-1","lider":4}
+{"ts":"2026-12-08T06:42:30.344Z","ts_ms":1796712150344,"ts_us":1796712150344635,"no":2,"evento":"eleicao_recebida","de":1,"eleicao":"1-1","lider":4}
+{"ts":"2026-12-08T06:42:30.344Z","ts_ms":1796712150344,"ts_us":1796712150344649,"no":2,"evento":"ok_enviado","para":1,"eleicao":"1-1","lider":4}
+{"ts":"2026-12-08T06:42:30.715Z","ts_ms":1796712150715,"ts_us":1796712150715407,"no":2,"evento":"ok_recebido","de":3,"eleicao":"2-1","lider":4}
+{"ts":"2026-12-08T06:42:30.715Z","ts_ms":1796712150715,"ts_us":1796712150715434,"no":2,"evento":"sem_resposta","de":4,"eleicao":"2-1","lider":4,"detalhe":"tempo-limite de 400 ms"}
+{"ts":"2026-12-08T06:42:30.715Z","ts_ms":1796712150715,"ts_us":1796712150715437,"no":2,"evento":"aguarda_coordenador","eleicao":"2-1","lider":4,"detalhe":"Ok de [3]"}
+{"ts":"2026-12-08T06:42:30.719Z","ts_ms":1796712150719,"ts_us":1796712150719361,"no":2,"evento":"coordenador_recebido","de":3,"eleicao":"3-1","lider":4}
+{"ts":"2026-12-08T06:42:30.719Z","ts_ms":1796712150719,"ts_us":1796712150719400,"no":2,"evento":"lider_adotado","de":3,"eleicao":"2-1","lider":3,"detalhe":"via Coordenador; anterior=Some(4)"}
+{"ts":"2026-12-08T06:42:34.169Z","ts_ms":1796712154169,"ts_us":1796712154169609,"no":2,"evento":"coordenador_recebido","de":4,"eleicao":"4-1","lider":3}
+{"ts":"2026-12-08T06:42:34.169Z","ts_ms":1796712154169,"ts_us":1796712154169645,"no":2,"evento":"lider_adotado","de":4,"lider":4,"detalhe":"via Coordenador; anterior=Some(3)"}
+{"ts":"2026-12-08T06:42:30.316Z","ts_ms":1796712150316,"ts_us":1796712150316206,"no":3,"evento":"suspeita","de":4,"lider":4,"detalhe":"lider 4 em silencio por 914 ms"}
+{"ts":"2026-12-08T06:42:30.316Z","ts_ms":1796712150316,"ts_us":1796712150316225,"no":3,"evento":"eleicao_inicio","eleicao":"3-1","lider":4,"detalhe":"motivo=suspeita de falha do lider 4; pergunta aos maiores [4]"}
+{"ts":"2026-12-08T06:42:30.316Z","ts_ms":1796712150316,"ts_us":1796712150316232,"no":3,"evento":"eleicao_enviada","para":4,"eleicao":"3-1","lider":4}
+{"ts":"2026-12-08T06:42:30.316Z","ts_ms":1796712150316,"ts_us":1796712150316313,"no":3,"evento":"eleicao_recebida","de":2,"eleicao":"2-1","lider":4}
+{"ts":"2026-12-08T06:42:30.316Z","ts_ms":1796712150316,"ts_us":1796712150316327,"no":3,"evento":"ok_enviado","para":2,"eleicao":"2-1","lider":4}
+{"ts":"2026-12-08T06:42:30.344Z","ts_ms":1796712150344,"ts_us":1796712150344402,"no":3,"evento":"eleicao_recebida","de":1,"eleicao":"1-1","lider":4}
+{"ts":"2026-12-08T06:42:30.344Z","ts_ms":1796712150344,"ts_us":1796712150344418,"no":3,"evento":"ok_enviado","para":1,"eleicao":"1-1","lider":4}
+{"ts":"2026-12-08T06:42:30.717Z","ts_ms":1796712150717,"ts_us":1796712150717969,"no":3,"evento":"sem_resposta","de":4,"eleicao":"3-1","lider":4,"detalhe":"tempo-limite de 400 ms"}
+{"ts":"2026-12-08T06:42:30.717Z","ts_ms":1796712150717,"ts_us":1796712150717997,"no":3,"evento":"vitoria","eleicao":"3-1","lider":3,"detalhe":"nenhum maior respondeu Ok"}
+{"ts":"2026-12-08T06:42:30.719Z","ts_ms":1796712150719,"ts_us":1796712150719402,"no":3,"evento":"coordenador_enviado","para":1,"eleicao":"3-1","lider":3}
+{"ts":"2026-12-08T06:42:30.719Z","ts_ms":1796712150719,"ts_us":1796712150719503,"no":3,"evento":"coordenador_enviado","para":2,"eleicao":"3-1","lider":3}
+{"ts":"2026-12-08T06:42:31.118Z","ts_ms":1796712151118,"ts_us":1796712151118990,"no":3,"evento":"coordenador_nao_entregue","para":4,"eleicao":"3-1","lider":3,"detalhe":"tempo-limite de 400 ms"}
+{"ts":"2026-12-08T06:42:34.169Z","ts_ms":1796712154169,"ts_us":1796712154169574,"no":3,"evento":"coordenador_recebido","de":4,"eleicao":"4-1","lider":3}
+{"ts":"2026-12-08T06:42:34.169Z","ts_ms":1796712154169,"ts_us":1796712154169596,"no":3,"evento":"lider_adotado","de":4,"lider":4,"detalhe":"via Coordenador; anterior=Some(3)"}
+{"ts":"2026-12-08T06:42:29.502Z","ts_ms":1796712149502,"ts_us":1796712149502253,"no":4,"evento":"encerramento","lider":4,"detalhe":"sinal de parada recebido"}
+{"ts":"2026-12-08T06:42:33.898Z","ts_ms":1796712153898,"ts_us":1796712153898830,"no":4,"evento":"inicio","lider":null,"detalhe":"pares=[1, 2, 3] heartbeat_ms=250 leader_timeout_ms=900 ok_wait_ms=400 coord_wait_ms=1500"}
+{"ts":"2026-12-08T06:42:34.167Z","ts_ms":1796712154167,"ts_us":1796712154167996,"no":4,"evento":"contestacao","de":3,"lider":null,"detalhe":"no 3 se apresenta como lider, mas 4 e maior e esta vivo"}
+{"ts":"2026-12-08T06:42:34.168Z","ts_ms":1796712154168,"ts_us":1796712154168015,"no":4,"evento":"eleicao_inicio","eleicao":"4-1","lider":null,"detalhe":"motivo=contesta lideranca do no 3; pergunta aos maiores []"}
+{"ts":"2026-12-08T06:42:34.168Z","ts_ms":1796712154168,"ts_us":1796712154168018,"no":4,"evento":"vitoria","eleicao":"4-1","lider":4,"detalhe":"nao ha nos maiores"}
+{"ts":"2026-12-08T06:42:34.169Z","ts_ms":1796712154169,"ts_us":1796712154169672,"no":4,"evento":"coordenador_enviado","para":3,"eleicao":"4-1","lider":4}
+{"ts":"2026-12-08T06:42:34.169Z","ts_ms":1796712154169,"ts_us":1796712154169721,"no":4,"evento":"coordenador_enviado","para":2,"eleicao":"4-1","lider":4}
+{"ts":"2026-12-08T06:42:34.169Z","ts_ms":1796712154169,"ts_us":1796712154169729,"no":4,"evento":"coordenador_enviado","para":1,"eleicao":"4-1","lider":4}
+{"ts":"2026-12-08T06:42:30.342Z","ts_ms":1796712150342,"ts_us":1796712150342864,"no":1,"evento":"suspeita","de":4,"lider":4,"detalhe":"lider 4 em silencio por 941 ms"}
+{"ts":"2026-12-08T06:42:30.342Z","ts_ms":1796712150342,"ts_us":1796712150342902,"no":1,"evento":"eleicao_inicio","eleicao":"1-1","lider":4,"detalhe":"motivo=suspeita de falha do lider 4; pergunta aos maiores [2, 3, 4]"}
+{"ts":"2026-12-08T06:42:30.342Z","ts_ms":1796712150342,"ts_us":1796712150342904,"no":1,"evento":"eleicao_enviada","para":2,"eleicao":"1-1","lider":4}
+{"ts":"2026-12-08T06:42:30.342Z","ts_ms":1796712150342,"ts_us":1796712150342905,"no":1,"evento":"eleicao_enviada","para":3,"eleicao":"1-1","lider":4}
+{"ts":"2026-12-08T06:42:30.342Z","ts_ms":1796712150342,"ts_us":1796712150342906,"no":1,"evento":"eleicao_enviada","para":4,"eleicao":"1-1","lider":4}
+{"ts":"2026-12-08T06:42:30.719Z","ts_ms":1796712150719,"ts_us":1796712150719283,"no":1,"evento":"coordenador_recebido","de":3,"eleicao":"3-1","lider":4}
+{"ts":"2026-12-08T06:42:30.719Z","ts_ms":1796712150719,"ts_us":1796712150719303,"no":1,"evento":"lider_adotado","de":3,"eleicao":"1-1","lider":3,"detalhe":"via Coordenador; anterior=Some(4)"}
+{"ts":"2026-12-08T06:42:30.743Z","ts_ms":1796712150743,"ts_us":1796712150743960,"no":1,"evento":"ok_recebido","de":2,"eleicao":"1-1","lider":3}
+{"ts":"2026-12-08T06:42:30.743Z","ts_ms":1796712150743,"ts_us":1796712150743982,"no":1,"evento":"ok_recebido","de":3,"eleicao":"1-1","lider":3}
+{"ts":"2026-12-08T06:42:30.743Z","ts_ms":1796712150743,"ts_us":1796712150743984,"no":1,"evento":"sem_resposta","de":4,"eleicao":"1-1","lider":3,"detalhe":"tempo-limite de 400 ms"}
+{"ts":"2026-12-08T06:42:34.169Z","ts_ms":1796712154169,"ts_us":1796712154169608,"no":1,"evento":"coordenador_recebido","de":4,"eleicao":"4-1","lider":3}
+{"ts":"2026-12-08T06:42:34.169Z","ts_ms":1796712154169,"ts_us":1796712154169626,"no":1,"evento":"lider_adotado","de":4,"lider":4,"detalhe":"via Coordenador; anterior=Some(3)"}

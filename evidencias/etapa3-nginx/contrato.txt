@@ -3,4 +3,4 @@ GET /no/1/health -> 200
 GET /nginx-health -> ok
 
 GET /no/3/estado (corpo completo):
-{"config":{"coord_wait_ms":1500,"heartbeat_ms":250,"leader_timeout_ms":900,"ok_wait_ms":400,"pares":[1,2,4]},"contadores":{"batimentos_enviados":0,"batimentos_recebidos":29,"contestacoes":0,"coordenadores_enviados":0,"coordenadores_recebidos":1,"eleicoes_iniciadas":0,"eleicoes_recebidas":0,"oks_enviados":0,"oks_recebidos":0,"suspeitas":0,"vitorias":0},"eleicao_atual":null,"eleicao_em_curso":false,"id":3,"lider":4,"ms_desde_ultimo_batimento":78,"papel":"seguidor","ts_ms":1796710782802,"uptime_ms":8026}
+{"config":{"coord_wait_ms":1500,"heartbeat_ms":250,"leader_timeout_ms":900,"ok_wait_ms":400,"pares":[1,2,4]},"contadores":{"batimentos_enviados":0,"batimentos_recebidos":49,"contestacoes":0,"coordenadores_enviados":0,"coordenadores_recebidos":1,"eleicoes_iniciadas":0,"eleicoes_recebidas":0,"oks_enviados":0,"oks_recebidos":0,"suspeitas":0,"vitorias":0},"eleicao_atual":null,"eleicao_em_curso":false,"id":3,"lider":4,"ms_desde_ultimo_batimento":99,"papel":"seguidor","ts_ms":1796712133005,"uptime_ms":13671}

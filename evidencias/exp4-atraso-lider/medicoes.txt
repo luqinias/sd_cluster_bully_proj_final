@@ -1,0 +1,5 @@
+suspeitas do no 4 registradas pelos demais (com o 4 vivo): 4
+amostras em que algum no apontava lider diferente de 4: 7 de 11
+amostras com dois nos se declarando lider: 7 de 11
+vitorias do no 4 (contestacoes) durante o atraso: 0
+convergencia para lider unico 4 apos remover o atraso: 717 ms (logs dos nos); 796 ms (cliente)

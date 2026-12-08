@@ -1,0 +1,2 @@
+[ ok ] saida de rust-4 atrasada em 1500 ms desde 2026-12-08T06:44:00.109Z
+[ ok ] atraso removido de rust-4

@@ -30,7 +30,7 @@ ok "lider inicial: no $L1 (todos concordam)"
 # ---------------------------------------------------------------- bloco 2
 titulo "Bloco 2 - derrubando o lider (rust-$L1)"
 TS="$(agora_ms)"
-dc stop -t 3 "rust-$L1" >/dev/null
+dc stop -t 3 "rust-$L1" >/dev/null 2>&1
 TP="$(agora_ms)"
 VIVOS="$(for k in $NOS; do [ "$k" != "$L1" ] && printf '%s ' "$k"; done)"
 # shellcheck disable=SC2086
@@ -49,7 +49,7 @@ sleep 2
 # ---------------------------------------------------------------- bloco 3
 titulo "Bloco 3 - devolvendo o antigo lider (rust-$L1)"
 TS="$(agora_ms)"
-dc start "rust-$L1" >/dev/null
+dc start "rust-$L1" >/dev/null 2>&1
 TP="$(agora_ms)"
 # shellcheck disable=SC2086
 DT3="$(esperar_lider 4 15000 $NOS)" || die "o cluster nao voltou ao lider 4"

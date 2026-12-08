@@ -1,0 +1,2 @@
+amostras com dois lideres (1 e 4): 7 de 7
+convergencia para lider unico 4 apos reconectar: 668 ms (logs dos nos); 737 ms (observada pelo cliente via Nginx)

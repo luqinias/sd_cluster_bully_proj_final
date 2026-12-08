@@ -1,0 +1,4 @@
+no=1 lider=4 papel=seguidor eleicao_em_curso=false ms_desde_batimento=264
+no=2 lider=4 papel=seguidor eleicao_em_curso=false ms_desde_batimento=277
+no=3 lider=4 papel=seguidor eleicao_em_curso=false ms_desde_batimento=294
+no=4 lider=4 papel=lider eleicao_em_curso=false ms_desde_batimento=30414

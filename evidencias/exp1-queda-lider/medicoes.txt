@@ -1,0 +1,13 @@
+repeticao 1: SIGKILL no rust-4 -> nos 1,2,3 apontam o no 3 em 1314 ms
+repeticao 1: rust-4 religado -> todos voltam ao lider 4
+repeticao 2: SIGKILL no rust-4 -> nos 1,2,3 apontam o no 3 em 1462 ms
+repeticao 2: rust-4 religado -> todos voltam ao lider 4
+repeticao 3: SIGKILL no rust-4 -> nos 1,2,3 apontam o no 3 em 1199 ms
+repeticao 3: rust-4 religado -> todos voltam ao lider 4
+repeticao 4: SIGKILL no rust-4 -> nos 1,2,3 apontam o no 3 em 1401 ms
+repeticao 4: rust-4 religado -> todos voltam ao lider 4
+repeticao 5: SIGKILL no rust-4 -> nos 1,2,3 apontam o no 3 em 1221 ms
+repeticao 5: rust-4 religado -> todos voltam ao lider 4
+estatistica (observada pelo cliente): min=1199 ms, media=1319 ms, max=1462 ms (n=5)
+convergencia medida nos logs dos nos (SIGKILL -> ultimo no apontar o 3), por repeticao: 1268 1385 1162 1358 1178 ms
+estatistica (logs): min=1162 ms, media=1270 ms, max=1385 ms (n=5)

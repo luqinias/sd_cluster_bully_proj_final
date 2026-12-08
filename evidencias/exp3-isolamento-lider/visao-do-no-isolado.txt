@@ -1,0 +1,3 @@
+no 4 visto por dentro do proprio conteiner (isolado):
+{"config":{"coord_wait_ms":1500,"heartbeat_ms":250,"leader_timeout_ms":900,"ok_wait_ms":400,"pares":[1,2,3]},"contadores":{"batimentos_enviados":219,"batimentos_recebidos":1,"contestacoes":1,"coordenadores_enviados":6,"coordenadores_recebidos":0,"eleicoes_iniciadas":2,"eleicoes_recebidas":1,"oks_enviados":1,"oks_recebidos":0,"suspeitas":0,"vitorias":2},"eleicao_atual":null,"eleicao_em_curso":false,"id":4,"lider":4,"ms_desde_ultimo_batimento":20622,"papel":"lider","ts_ms":1796712224596,"uptime_ms":20622}
+rota do Nginx para o no isolado: GET /no/4/estado -> HTTP 502

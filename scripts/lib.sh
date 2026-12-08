@@ -50,7 +50,7 @@ py() {
 # rede (isolado), pergunta de dentro do proprio conteiner (loopback continua funcionando).
 estado_no() {
   local k="$1" j
-  j="$(curl -s -m 1 "$BASE/no/$k/estado" 2>/dev/null)"
+  j="$(curl -s -m 0.5 "$BASE/no/$k/estado" 2>/dev/null)"
   if [[ "$j" == \{* ]]; then echo "$j"; return 0; fi
   if rodando "rust-$k"; then
     j="$(docker compose exec -T "rust-$k" /usr/local/bin/bully-node --estado 2>/dev/null)"
@@ -107,6 +107,11 @@ coletar_logs() { # coletar_logs <desde_iso> <arquivo>
 # Gera a linha do tempo Markdown a partir de um .jsonl.
 linha_do_tempo() { # linha_do_tempo <arquivo.jsonl> <saida.md> [titulo] [lider inicial]
   py scripts/timeline.py "$1" --titulo "${3:-Linha do tempo das eleicoes}" ${4:+--lider-inicial "$4"} > "$2"
+}
+
+# Convergencia medida nos LOGS dos nos (mais precisa que a observada pelo cliente via Nginx).
+conv_logs() { # conv_logs <arquivo.jsonl> <t_ms> <lider> [ate_ms]
+  py scripts/timeline.py "$1" --convergencia "$2" "$3" ${4:+"$4"}
 }
 
 # Garante o cluster completo, saudavel e com o lider 4 (estado de partida dos experimentos).

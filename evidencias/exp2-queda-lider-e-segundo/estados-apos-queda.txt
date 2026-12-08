@@ -1,0 +1,6 @@
+[rep 1] no=1 lider=2 papel=seguidor eleicao_em_curso=false ms_desde_batimento=25
+[rep 1] no=2 lider=2 papel=lider eleicao_em_curso=false ms_desde_batimento=1378
+[rep 2] no=1 lider=2 papel=seguidor eleicao_em_curso=false ms_desde_batimento=49
+[rep 2] no=2 lider=2 papel=lider eleicao_em_curso=false ms_desde_batimento=1401
+[rep 3] no=1 lider=2 papel=seguidor eleicao_em_curso=false ms_desde_batimento=3
+[rep 3] no=2 lider=2 papel=lider eleicao_em_curso=false ms_desde_batimento=1368

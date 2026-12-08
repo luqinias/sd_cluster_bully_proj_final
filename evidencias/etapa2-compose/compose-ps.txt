@@ -1,7 +1,7 @@
-# 2026-12-08T06:19:41.461Z  docker compose ps
-SERVICE   IMAGE               STATUS                   PORTS
-nginx     nginx:1.27-alpine   Up 3 minutes (healthy)   127.0.0.1:8080->80/tcp
-rust-1    bully-node:1.0.0    Up 7 seconds (healthy)   8080/tcp
-rust-2    bully-node:1.0.0    Up 7 seconds (healthy)   8080/tcp
-rust-3    bully-node:1.0.0    Up 7 seconds (healthy)   8080/tcp
-rust-4    bully-node:1.0.0    Up 7 seconds (healthy)   8080/tcp
+# 2026-12-08T06:42:11.574Z  docker compose ps
+SERVICE   IMAGE               STATUS                    PORTS
+nginx     nginx:1.27-alpine   Up 6 seconds (healthy)    127.0.0.1:8080->80/tcp
+rust-1    bully-node:1.0.0    Up 13 seconds (healthy)   8080/tcp
+rust-2    bully-node:1.0.0    Up 13 seconds (healthy)   8080/tcp
+rust-3    bully-node:1.0.0    Up 13 seconds (healthy)   8080/tcp
+rust-4    bully-node:1.0.0    Up 13 seconds (healthy)   8080/tcp

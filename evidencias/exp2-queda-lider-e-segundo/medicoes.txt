@@ -1,0 +1,6 @@
+repeticao 1: SIGKILL em rust-3 e rust-4 -> nos 1 e 2 apontam o no 2 em 1269 ms
+repeticao 2: SIGKILL em rust-3 e rust-4 -> nos 1 e 2 apontam o no 2 em 1393 ms
+repeticao 3: SIGKILL em rust-3 e rust-4 -> nos 1 e 2 apontam o no 2 em 1213 ms
+vitorias do no 1 durante o experimento: 0
+estatistica (observada pelo cliente): min=1213 ms, media=1291 ms, max=1393 ms (n=3)
+convergencia medida nos logs dos nos, por repeticao: 1234 1329 1167 ms; estatistica (logs): min=1167 ms, media=1243 ms, max=1329 ms (n=3)
