@@ -1,3 +1,5 @@
+d126078 2026-12-08 04:10 Lucas  Mantem artefatos de agentes (.claude, .specify, specs) apenas localmente
+03206d5 2026-12-08 04:09 Lucas  Tabela de correspondencia entre o main.rs da aula e o no em conteiner (relatorio e README)
 0922179 2026-12-08 03:59 Lucas  Relatorio: nao determinismo do experimento 4 e historico de commits atualizado
 3a164c6 2026-12-08 03:57 Lucas  README completo e relatorio em LaTeX/PDF com as oito etapas, analise e referencias ABNT
 2df5c85 2026-12-08 03:44 Lucas  Experimentos de falha (5) com previsao, medicao pelos logs e matriz; evidencias da demo e dos testes

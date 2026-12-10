@@ -3,6 +3,15 @@
 Trabalho Final de **Sistemas Distribuídos (FEELT37802, UFU, 2026-2)**, Prof. Renato Carrijo.
 Abordagem escolhida: **B, Eleição Bully**.
 
+**Equipe:**
+
+| Integrante | Papel | Contribuição principal |
+|---|---|---|
+| Alex dos Santos Burdelis | Infra | Compose, Dockerfile, Nginx |
+| Gabriel Azevedo Santos | Aplicação | Nó Rust e protocolo Bully |
+| José Lucas Lira (líder) | Testes e integração | Scripts, demonstração, experimentos |
+| Luiza Mariel | Relatora | Relatório, evidências, referências |
+
 Quatro nós Rust (`rust-1` … `rust-4`), cada um **em seu próprio contêiner**, mantêm um líder
 vivo e conhecido por todos usando o algoritmo Bully. Eles trocam mensagens HTTP pela rede
 interna do Docker Compose. Um **Nginx 1.27** é a única entrada.
@@ -212,5 +221,5 @@ execuções reais, registradas em `evidencias/`.
 - [x] `docker compose up --build` sobe o Nginx e quatro nós, todos saudáveis (`evidencias/etapa2-compose/compose-ps.txt`).
 - [x] `scripts/demo.sh` roda do início ao fim e gera arquivos em `evidencias/demo/`.
 - [x] Cinco experimentos de falha (três exigidos e dois extras), com previsão escrita antes e comparação depois (`evidencias/MATRIZ_EXPERIMENTOS.md`).
-- [x] Relatório com as oito etapas, referências em ABNT (oito) e README completo.
+- [x] Relatório com as oito etapas, referências em ABNT (doze) e README completo.
 - [ ] Publicação no Teams pelo líder até 10/12/2026 (feita pela equipe).
