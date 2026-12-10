@@ -597,6 +597,13 @@ O exp.~2 confirmou que perder dois nós \emph{não} dobra o tempo, porque as Ele
 enviadas em paralelo. O custo aparece em número de mensagens: o nó 1 pergunta a 2, 3 e 4; o nó 2
 pergunta a 3 e 4. No pior caso, o Bully troca $O(N^2)$ mensagens.
 
+\textbf{Exp.~1: a medida inclui o comando do Docker.} Em uma nova execução feita a partir de um clone
+limpo (10/12), quatro repetições ficaram entre 1,19 e 1,34~s, mas a quinta mediu 2,9~s e o veredito
+automático caiu para ``confere parcialmente'' (média de 1,6~s, ainda abaixo da meta de 3~s). Os
+logs explicam: o relógio parte de quando o script \emph{chama} \texttt{docker compose kill}, e o nó 4
+ainda enviou batimentos por $\approx$1,6~s depois disso. Do último batimento à vitória do nó 3 passaram
+1,32~s, como nas outras repetições. A variação é do Docker no WSL2, não do algoritmo.
+
 \textbf{Exp.~3: \emph{split-brain} confirmado.} A Figura~\ref{fig:split} mostra, a partir dos
 logs, que os nós 4 e 3 se declararam líderes ao mesmo tempo durante $\approx$10,1~s. O nó 4,
 consultado por dentro do contêiner, informava \texttt{papel=lider} e \texttt{lider=4},
