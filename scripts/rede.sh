@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
-# rede.sh - falhas de REDE em um no (experimentos da Etapa 6). Seguro por construcao: atua apenas
-# na rede bully_net e na interface virtual dos conteineres do projeto; nada muda no host.
-#
-# Uso:
-#   scripts/rede.sh isolar <K>          desconecta rust-K da rede (no vivo, mas isolado: particao)
-#   scripts/rede.sh reconectar <K>      reconecta rust-K com o mesmo IP e o mesmo nome
-#   scripts/rede.sh atrasar <K> <ms>    atrasa toda a SAIDA de rust-K (tc netem delay)
-#   scripts/rede.sh normalizar <K>      remove o atraso de rust-K
-#   scripts/rede.sh status              mostra isolamentos e atrasos ativos
-#   scripts/rede.sh limpar-tudo         reconecta todos e remove todos os atrasos
-#
-# Modelo e limite: o isolamento corta o no de TODOS os demais (inclusive do Nginx); o atraso
-# atua so no trafego que SAI do no (as respostas e mensagens dele demoram). E uma simulacao em
-# uma unica maquina, nao uma rede real com varios enlaces.
 source "$(dirname "$0")/lib.sh"
-uso() { awk 'NR==1{next} /^#/{sub(/^# ?/,""); print; next} {exit}' "$0"; }
+uso() {
+  cat <<'EOF'
+Uso:
+  scripts/rede.sh isolar <K>          desconecta rust-K da rede (no vivo, mas isolado: particao)
+  scripts/rede.sh reconectar <K>      reconecta rust-K com o mesmo IP e o mesmo nome
+  scripts/rede.sh atrasar <K> <ms>    atrasa toda a SAIDA de rust-K (tc netem delay)
+  scripts/rede.sh normalizar <K>      remove o atraso de rust-K
+  scripts/rede.sh status              mostra isolamentos e atrasos ativos
+  scripts/rede.sh limpar-tudo         reconecta todos e remove todos os atrasos
+EOF
+}
 valida_no() { [[ "${1:-}" =~ ^[1-4]$ ]] || die "informe o numero do no (1 a 4)"; }
 
 conectado() { docker inspect -f '{{json .NetworkSettings.Networks}}' "$(cid "rust-$1")" 2>/dev/null | grep -q "\"$REDE\""; }
@@ -23,7 +19,7 @@ imagem_chaos() {
   docker image inspect bully-chaos:1.0.0 >/dev/null 2>&1 || dc --profile tools build chaos >/dev/null \
     || die "falha ao construir a imagem do chaos"
 }
-tc_no() { # tc_no <K> <args do tc...>
+tc_no() {
   local k="$1"; shift
   docker run --rm --cap-add NET_ADMIN --network "container:$(cid "rust-$k")" bully-chaos:1.0.0 "$@"
 }

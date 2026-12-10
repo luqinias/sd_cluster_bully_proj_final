@@ -1,22 +1,4 @@
 #!/usr/bin/env python3
-"""timeline.py - monta a linha do tempo das eleicoes Bully a partir dos logs JSON dos nos.
-
-Uso:
-    python3 scripts/timeline.py <logs.jsonl> [--titulo "texto"] [--lider-inicial N]
-    python3 scripts/timeline.py <logs.jsonl> --convergencia <t_ms> <lider> [ate_ms]
-        imprime quantos ms apos t_ms o ULTIMO no passou a apontar <lider> (medido nos logs)
-
-Entrada: uma linha JSON por evento, emitida por cada no (docker compose logs --no-log-prefix).
-Saida (Markdown, no stdout):
-  1. blocos de lideranca (quem foi lider, desde quando);
-  2. resumo de cada eleicao: quem perguntou, a quem, quem respondeu Ok, quem nao respondeu,
-     quem venceu e quanto tempo levou;
-  3. todos os eventos do protocolo em ordem de tempo (desempate pelo numero do no).
-
-Os horarios sao comparaveis entre nos porque todos os conteineres usam o relogio do mesmo
-host. Em maquinas diferentes seria preciso um relogio logico (Lamport) ou NTP: ver relatorio.
-So usa a biblioteca padrao.
-"""
 import argparse
 import json
 import sys
@@ -43,7 +25,6 @@ ROTULOS = {
     "contestacao": "contesta lider menor",
 }
 
-
 def carregar(caminho):
     eventos = []
     with open(caminho, encoding="utf-8") as f:
@@ -57,17 +38,13 @@ def carregar(caminho):
                 continue
             if "ts_ms" in ev and "evento" in ev:
                 eventos.append(ev)
-    # Ordem: carimbo em microssegundos (relogio do mesmo host); empate -> ordem de chegada no log
-    # (que preserva a ordem local de cada no).
     for i, ev in enumerate(eventos):
         ev["_ord"] = (ev.get("ts_us", ev["ts_ms"] * 1000), i)
     eventos.sort(key=lambda e: e["_ord"])
     return eventos
 
-
 def hora(ev):
-    return ev["ts"][11:23]  # HH:MM:SS.mmm
-
+    return ev["ts"][11:23]
 
 def descrever(ev):
     rot = ROTULOS.get(ev["evento"], ev["evento"])
@@ -79,7 +56,6 @@ def descrever(ev):
     if ev.get("detalhe"):
         partes.append(f"[{ev['detalhe']}]")
     return " ".join(partes)
-
 
 def resumo_eleicoes(eventos):
     eleicoes = OrderedDict()
@@ -110,20 +86,17 @@ def resumo_eleicoes(eventos):
                 e["fim"], e["desfecho"] = ev, "reiniciada (Coordenador nao chegou)"
     return list(eleicoes.values())
 
-
 def blocos_lideranca(eventos):
-    """Cada vitoria abre um bloco; o bloco mostra quando cada no passou a apontar aquele lider."""
     blocos = []
     for ev in eventos:
         if ev["evento"] == "vitoria":
             if blocos and blocos[-1]["lider"] == ev["no"] and not blocos[-1]["fechado"]:
-                continue  # reafirmacao do mesmo lider (contestacao), nao e troca
+                continue
             for b in blocos:
                 b["fechado"] = True
             blocos.append({"lider": ev["no"], "desde": ev, "adesoes": OrderedDict(), "fechado": False})
         elif ev["evento"] == "lider_adotado":
             if not blocos or blocos[-1]["lider"] != ev.get("de"):
-                # troca de lider sem vitoria na janela (ex.: readocao via Batimento atrasado)
                 for b in blocos:
                     b["fechado"] = True
                 blocos.append({"lider": ev.get("de"), "desde": ev, "adesoes": OrderedDict(),
@@ -137,28 +110,25 @@ def blocos_lideranca(eventos):
                     b["fechado"] = True
     return blocos
 
-
 def convergencia(eventos, t_ms, lider):
-    """ms entre t_ms e o instante em que o ultimo no passou (e ficou) a apontar `lider`."""
     pior = 0
     for no in sorted({e["no"] for e in eventos}):
         evs = [e for e in eventos if e["no"] == no]
         antes = [e for e in evs if e["ts_ms"] < t_ms]
         depois = [e for e in evs if e["ts_ms"] >= t_ms]
         if not depois:
-            continue  # nada mudou neste no depois de t_ms
+            continue
         ult_dif = max((i for i, e in enumerate(depois) if e.get("lider") != lider), default=None)
         if ult_dif is None:
             if antes and antes[-1].get("lider") == lider:
-                continue  # ja apontava o lider e nunca deixou de apontar
+                continue
             quando = depois[0]["ts_ms"]
         elif ult_dif + 1 < len(depois):
             quando = depois[ult_dif + 1]["ts_ms"]
         else:
-            return -1  # este no terminou a janela sem apontar o lider
+            return -1
         pior = max(pior, quando - t_ms)
     return pior
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -181,7 +151,7 @@ def main():
         out("_Nenhum evento encontrado._\n")
         return
     t0 = eventos[0]["ts_ms"]
-    rel = lambda ev: f"+{(ev['ts_ms'] - t0) / 1000:.3f}s"  # noqa: E731
+    rel = lambda ev: f"+{(ev['ts_ms'] - t0) / 1000:.3f}s"
     out(f"Fonte: `{args.arquivo}` ({len(eventos)} eventos). Tempos relativos a {eventos[0]['ts']}.\n\n")
 
     out("## 1. Blocos de lideranca\n\n")
@@ -214,7 +184,6 @@ def main():
         lider = ev.get("lider")
         out(f"{hora(ev)} {rel(ev):>9}  no {ev['no']}  lider={lider if lider is not None else '-':<2} {descrever(ev)}{eid}\n")
     out("```\n")
-
 
 if __name__ == "__main__":
     main()

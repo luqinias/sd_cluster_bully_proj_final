@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
-# testar.sh - testes da arquitetura e da entrada (Etapas 2 e 3). Gera evidencias em:
-#   evidencias/etapa2-compose/   docker compose ps, imagens, usuario dos processos, rede
-#   evidencias/etapa3-nginx/     round-robin, rotas por no, bloqueio de /interno, log do Nginx
-# Sai com codigo 0 somente se todas as verificacoes passarem.
 source "$(dirname "$0")/lib.sh"
 exigir_cluster
 
 E2="evidencias/etapa2-compose"; E3="evidencias/etapa3-nginx"
 mkdir -p "$E2" "$E3"
 FALHAS=0
-verifica() { # verifica <descricao> <comando...>
+verifica() {
   local d="$1"; shift
   if "$@"; then ok "$d"; echo "PASSOU  $d" >> "$E3/verificacoes.txt"
   else erro "$d"; echo "FALHOU  $d" >> "$E3/verificacoes.txt"; FALHAS=$((FALHAS + 1)); fi

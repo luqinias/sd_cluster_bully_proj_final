@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# demo.sh - demonstracao da Etapa 5 (abordagem B, Eleicao Bully), sem intervencao manual:
-#   bloco 1: sobe o cluster (se preciso) e mostra o lider inicial (no 4)
-#   bloco 2: derruba o lider (docker compose stop) e mostra o novo lider (no 3)
-#   bloco 3: devolve o antigo lider e mostra que ele retoma a lideranca (no 4)
-# Saidas em evidencias/demo/: um arquivo por bloco, logs JSON dos nos, linha do tempo e resumo.
 source "$(dirname "$0")/lib.sh"
 OUT="evidencias/demo"
 mkdir -p "$OUT"
@@ -16,7 +11,6 @@ garantir_cluster_base
 T0_ISO="$(agora_iso)"
 sleep 0.5
 
-# ---------------------------------------------------------------- bloco 1
 titulo "Bloco 1 - lider inicial"
 {
   echo "# Bloco 1 - lider inicial ($(agora_iso))"
@@ -27,13 +21,11 @@ L1="$(lider_de 1)"
 [ "$L1" = 4 ] || die "lider inicial inesperado: $L1"
 ok "lider inicial: no $L1 (todos concordam)"
 
-# ---------------------------------------------------------------- bloco 2
 titulo "Bloco 2 - derrubando o lider (rust-$L1)"
 TS="$(agora_ms)"
 dc stop -t 3 "rust-$L1" >/dev/null 2>&1
 TP="$(agora_ms)"
 VIVOS="$(for k in $NOS; do [ "$k" != "$L1" ] && printf '%s ' "$k"; done)"
-# shellcheck disable=SC2086
 DT2="$(esperar_lider 3 10000 $VIVOS)" || die "os nos vivos nao convergiram para o lider 3"
 DT2_TOTAL=$(( $(agora_ms) - TS ))
 {
@@ -46,12 +38,10 @@ DT2_TOTAL=$(( $(agora_ms) - TS ))
 ok "novo lider: no 3 em $DT2 ms"
 sleep 2
 
-# ---------------------------------------------------------------- bloco 3
 titulo "Bloco 3 - devolvendo o antigo lider (rust-$L1)"
 TS="$(agora_ms)"
 dc start "rust-$L1" >/dev/null 2>&1
 TP="$(agora_ms)"
-# shellcheck disable=SC2086
 DT3="$(esperar_lider 4 15000 $NOS)" || die "o cluster nao voltou ao lider 4"
 DT3_TOTAL=$(( $(agora_ms) - TS ))
 {
@@ -64,7 +54,6 @@ DT3_TOTAL=$(( $(agora_ms) - TS ))
 ok "lider de volta: no 4 em $DT3 ms"
 sleep 1
 
-# ---------------------------------------------------------------- linha do tempo
 titulo "Linha do tempo (a partir dos logs JSON dos nos)"
 coletar_logs "$T0_ISO" "$OUT/logs-nos.jsonl"
 linha_do_tempo "$OUT/logs-nos.jsonl" "$OUT/timeline.md" "Demonstracao - linha do tempo das eleicoes" "$L1"

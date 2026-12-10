@@ -1,27 +1,3 @@
-//! No do cluster com eleicao de lider Bully.
-//!
-//! Cada no e UM PROCESSO em seu proprio conteiner (rust-1 .. rust-N). Os nos nao compartilham
-//! memoria nem arquivos: conversam apenas por HTTP na rede interna do Compose, pelo nome do servico.
-//!
-//! Rotas publicas (via Nginx):
-//!   GET  /health                 200 enquanto o processo esta vivo
-//!   GET  /estado                 JSON: lider conhecido, eleicao em curso, papel, contadores
-//!   GET  /registro?limite=N      ultimos N eventos do protocolo (JSON)
-//!   GET  /                       texto com o id do no e as rotas
-//! Rotas internas do protocolo (bloqueadas no Nginx; so a rede interna as alcanca):
-//!   POST /interno/batimento      Batimento do lider
-//!   POST /interno/eleicao        Eleicao; a resposta 200 e o "Ok" do Bully
-//!   POST /interno/coordenador    Coordenador (anuncio do novo lider)
-//!
-//! Concorrencia: o estado do no fica em `Mutex<EstadoNo>` dentro de um `Arc`. Handlers HTTP e o
-//! laco de supervisao travam o Mutex por um instante, chamam a maquina de estados (bully.rs), que
-//! devolve uma `Acao`, soltam a trava e so entao fazem os envios HTTP em tarefas separadas. A trava
-//! nunca atravessa um `.await`, entao nao ha deadlock nem estado lido pela metade.
-//!
-//! Modos de linha de comando (usados pelo Docker e pelos scripts):
-//!   bully-node --healthcheck     GET 127.0.0.1:$PORT/health; sai com 0 (ok) ou 1 (falha)
-//!   bully-node --estado          imprime GET 127.0.0.1:$PORT/estado (util com o no isolado)
-
 mod bully;
 mod config;
 mod mensagens;
@@ -46,12 +22,10 @@ use std::{
 };
 use tokio::task::JoinSet;
 
-/// Periodo do laco de supervisao (verifica tempos-limite e envia batimentos).
 const TIQUE: Duration = Duration::from_millis(50);
 
 struct App {
     cfg: Config,
-    /// Estado do no: SEMPRE acessado com a trava, e nunca atravessando um .await.
     estado: Mutex<EstadoNo>,
     http: reqwest::Client,
 }
@@ -66,7 +40,6 @@ impl App {
             .map(|end| format!("http://{end}{rota}"))
     }
 
-    /// Executa fora da trava o que a maquina de estados decidiu.
     fn executar(self: &Arc<Self>, acao: Acao) {
         match acao {
             Acao::Nenhuma => {}
@@ -122,7 +95,6 @@ impl App {
             de: self.cfg.id,
             eleicao: None,
         };
-        // Falhas de batimento nao sao registradas: quem detecta a falha e o RECEPTOR, pelo silencio.
         let _ = self
             .post(
                 par,
@@ -133,7 +105,6 @@ impl App {
             .await;
     }
 
-    /// Envia Eleicao a todos os maiores em paralelo e espera o Ok de cada um ate OK_WAIT_MS.
     async fn perguntar_maiores(self: Arc<Self>, eleicao: String, alvos: Vec<u32>) {
         let mut tarefas = JoinSet::new();
         for p in alvos {
@@ -190,8 +161,6 @@ impl App {
     }
 }
 
-// ----------------------------------------------------------------- rotas publicas
-
 async fn health() -> &'static str {
     "ok\n"
 }
@@ -243,8 +212,6 @@ async fn registro_rota(
     Json(serde_json::json!({ "id": st.id, "eventos": st.registro.ultimos(n) })).into_response()
 }
 
-// ----------------------------------------------------------------- rotas internas
-
 async fn interno_batimento(
     State(app): State<Compartilhado>,
     Json(m): Json<Mensagem>,
@@ -294,8 +261,6 @@ async fn interno_coordenador(
     StatusCode::NO_CONTENT
 }
 
-// ----------------------------------------------------------------- laco de supervisao
-
 async fn supervisao(app: Compartilhado) {
     tokio::time::sleep(app.cfg.startup_delay).await;
     let mut intervalo = tokio::time::interval(TIQUE);
@@ -306,8 +271,6 @@ async fn supervisao(app: Compartilhado) {
         app.executar(acao);
     }
 }
-
-// ----------------------------------------------------------------- modos de linha de comando
 
 fn get_local(rota: &str) -> Result<(u16, String), String> {
     let porta = std::env::var("PORT")
@@ -419,8 +382,6 @@ async fn main() {
 
     tokio::spawn(supervisao(Arc::clone(&app)));
 
-    // Ao receber SIGTERM/SIGINT (docker stop), registra e encerra na hora: sem isso, o processo
-    // PID 1 do conteiner ignoraria o sinal e o docker esperaria 10 s para mata-lo.
     tokio::select! {
         r = axum::serve(listener, rotas) => {
             if let Err(e) = r { eprintln!("servidor HTTP encerrou com erro: {e}"); }

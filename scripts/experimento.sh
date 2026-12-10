@@ -1,26 +1,21 @@
 #!/usr/bin/env bash
-# experimento.sh - experimentos de falha da Etapa 6. Cada experimento:
-#   1. parte do cluster completo com o lider 4;
-#   2. GRAVA A PREVISAO ("Se..., entao..., porque...") em previsao.md ANTES de provocar a falha;
-#   3. provoca a falha, mede e amostra o estado de todos os nos;
-#   4. restaura o cluster e grava resultado.md (esperado x observado, evidencias, conclusao);
-#   5. atualiza evidencias/MATRIZ_EXPERIMENTOS.md.
-#
-# Uso:
-#   scripts/experimento.sh 1        queda abrupta do lider (SIGKILL), 5 repeticoes
-#   scripts/experimento.sh 2        queda simultanea do lider e do segundo maior, 3 repeticoes
-#   scripts/experimento.sh 3        isolamento do lider da rede (particao) -> dois lideres?
-#   scripts/experimento.sh 4        atraso de rede no lider (tc netem) -> falsa suspeita   [extra]
-#   scripts/experimento.sh 5        isolamento do no de menor numero                        [extra]
-#   scripts/experimento.sh todos    executa 1 a 5 em sequencia
-#   scripts/experimento.sh matriz   so regenera a matriz a partir dos resultados existentes
 source "$(dirname "$0")/lib.sh"
-uso() { awk 'NR==1{next} /^#/{sub(/^# ?/,""); print; next} {exit}' "$0"; }
+uso() {
+  cat <<'EOF'
+Uso:
+  scripts/experimento.sh 1        queda abrupta do lider (SIGKILL), 5 repeticoes
+  scripts/experimento.sh 2        queda simultanea do lider e do segundo maior, 3 repeticoes
+  scripts/experimento.sh 3        isolamento do lider da rede (particao) -> dois lideres?
+  scripts/experimento.sh 4        atraso de rede no lider (tc netem) -> falsa suspeita   [extra]
+  scripts/experimento.sh 5        isolamento do no de menor numero                        [extra]
+  scripts/experimento.sh todos    executa 1 a 5 em sequencia
+  scripts/experimento.sh matriz   so regenera a matriz a partir dos resultados existentes
+EOF
+}
 
 HB="${HEARTBEAT_MS:-250}"; TO="${LEADER_TIMEOUT_MS:-900}"; OKW="${OK_WAIT_MS:-400}"; CW="${COORD_WAIT_MS:-1500}"
 
-# ------------------------------------------------------------------ infraestrutura comum
-exp_inicio() { # exp_inicio <num> <slug> <titulo>
+exp_inicio() {
   NUM="$1"; DIR="evidencias/exp$1-$2"; TITULO="$3"
   rm -rf "$DIR"; mkdir -p "$DIR"
   titulo "Experimento $NUM - $TITULO"
@@ -29,7 +24,7 @@ exp_inicio() { # exp_inicio <num> <slug> <titulo>
   tabela_estados > "$DIR/00-estado-inicial.txt"
 }
 
-previsao() { # previsao <hipotese> <resultado esperado> <criterio de aceitacao>
+previsao() {
   HIPOTESE="$1"; ESPERADO="$2"; CRITERIO="$3"
   cat > "$DIR/previsao.md" <<EOF
 # Previsao - Experimento $NUM: $TITULO
@@ -49,8 +44,6 @@ EOF
   sleep 0.2
 }
 
-# amostrar <segundos> <arquivo> [rotulo]: amostra o estado dos 4 nos a cada ~0,3 s (em paralelo).
-# Cada linha mostra o lider visto por cada no e quantos nos se declaram lider ao mesmo tempo.
 amostrar() {
   local dur="$1" arq="$2" rot="${3:-}" ini fim t k tmp
   ini="$(agora_ms)"; fim=$((ini + dur * 1000)); tmp="$(mktemp -d)"
@@ -70,11 +63,11 @@ amostrar() {
   rm -rf "$tmp"
 }
 
-estatistica() { # estatistica <valores...> -> "min=.. media=.. max=.."
+estatistica() {
   printf '%s\n' "$@" | awk '{s+=$1; if(NR==1||$1<mi)mi=$1; if(NR==1||$1>ma)ma=$1} END{printf "min=%d ms, media=%d ms, max=%d ms (n=%d)", mi, s/NR, ma, NR}'
 }
 
-exp_fim() { # exp_fim <procedimento> <observado> <veredito: confere|diverge|confere parcialmente> <conclusao> [lider inicial]
+exp_fim() {
   local proc="$1" obs="$2" ver="$3" concl="$4"
   coletar_logs "$T0_ISO" "$DIR/logs-nos.jsonl"
   linha_do_tempo "$DIR/logs-nos.jsonl" "$DIR/timeline.md" "Experimento $NUM - $TITULO" "${5:-4}"
@@ -115,7 +108,6 @@ matriz() {
   } > evidencias/MATRIZ_EXPERIMENTOS.md
 }
 
-# ------------------------------------------------------------------ experimento 1
 exp1() {
   exp_inicio 1 queda-lider "Queda abrupta do lider (SIGKILL)"
   previsao \
@@ -157,7 +149,6 @@ exp1() {
     "O tempo e dominado por tempo-limite + espera do Ok (${TO}+${OKW} ms), menos a fase do ultimo batimento. Reduzir o tempo-limite acelera a troca, mas aumenta falsos positivos (ver exp. 4)."
 }
 
-# ------------------------------------------------------------------ experimento 2
 exp2() {
   exp_inicio 2 queda-lider-e-segundo "Queda simultanea do lider (4) e do segundo maior (3)"
   previsao \
@@ -196,7 +187,6 @@ exp2() {
     "Perder dois nos nao dobra o tempo: as perguntas aos maiores sao paralelas. O custo e mais mensagens (no 1 pergunta a 2, 3, 4; no 2 a 3, 4). Com N nos, o pior caso de mensagens do Bully e O(N^2)."
 }
 
-# ------------------------------------------------------------------ experimento 3
 exp3() {
   exp_inicio 3 isolamento-lider "Isolamento do lider (particao de rede)"
   previsao \
@@ -238,7 +228,6 @@ exp3() {
     "Split-brain confirmado: sob particao o Bully escolhe disponibilidade (cada lado tem um lider) e abre mao de consistencia (CAP). A regra de contestacao faz o sistema convergir quando a rede volta, mas nao impede os dois lideres durante a particao; para isso seria preciso quorum de maioria (Raft)."
 }
 
-# ------------------------------------------------------------------ experimento 4
 exp4() {
   local atraso=1500
   exp_inicio 4 atraso-lider "Atraso de rede no lider (tc netem ${atraso} ms) - falso positivo"
@@ -281,7 +270,6 @@ exp4() {
     "Um no lento e indistinguivel de um no morto para quem so observa o silencio (FLP): o tempo-limite gerou falsos positivos, oscilacao de lideranca e dois lideres com o no 4 vivo.${extra} Tempo-limite maior reduz o efeito, ao custo de reagir mais devagar a falhas reais."
 }
 
-# ------------------------------------------------------------------ experimento 5
 exp5() {
   exp_inicio 5 isolamento-menor "Isolamento do no de menor numero (no 1)"
   previsao \

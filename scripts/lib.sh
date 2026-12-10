@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# lib.sh - funcoes comuns aos scripts (uso: source "$(dirname "$0")/lib.sh").
-# Todos os scripts rodam a partir da raiz do projeto, qualquer que seja o diretorio de chamada,
-# e so atuam sobre recursos do projeto Compose "bully".
 set -o pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -28,9 +25,9 @@ need docker "Instale o Docker Engine com o plugin Compose v2."
 need curl "Instale o curl."
 
 dc() { docker compose "$@"; }
-cid() { docker compose ps -q "$1" 2>/dev/null | head -1; }          # id do conteiner em execucao
+cid() { docker compose ps -q "$1" 2>/dev/null | head -1; }
 rodando() { [ -n "$(docker compose ps -q --status running "$1" 2>/dev/null)" ]; }
-ip_do_no() { echo "${NET_PREFIX}.1$1"; }                             # rust-K -> .1K
+ip_do_no() { echo "${NET_PREFIX}.1$1"; }
 
 agora_ms() { date +%s%3N; }
 agora_iso() { date -u +%Y-%m-%dT%H:%M:%S.%3NZ; }
@@ -40,14 +37,11 @@ exigir_cluster() {
   [ -n "$(cid nginx)" ] || die "o cluster nao esta no ar. Rode: scripts/cluster.sh subir"
 }
 
-# Python: usa o do host; na falta, um conteiner python:3.12-alpine (versao fixa).
 py() {
   if command -v python3 >/dev/null 2>&1; then python3 "$@"
   else docker run --rm -i -v "$ROOT:$ROOT" -w "$ROOT" python:3.12-alpine python3 "$@"; fi
 }
 
-# Estado JSON do no K. Primeiro pela rota do Nginx (/no/K/estado); se o no estiver fora da
-# rede (isolado), pergunta de dentro do proprio conteiner (loopback continua funcionando).
 estado_no() {
   local k="$1" j
   j="$(curl -s -m 0.5 "$BASE/no/$k/estado" 2>/dev/null)"
@@ -59,10 +53,8 @@ estado_no() {
   return 1
 }
 
-# Extrai um campo simples do JSON compacto (numero, null, true/false ou "texto").
 campo() { sed -n "s/.*\"$2\":\(\"[^\"]*\"\|[0-9a-z]*\).*/\1/p" <<<"$1" | tr -d '"' | head -1; }
 
-# Linha legivel com o estado de cada no: "no=2 lider=4 papel=seguidor eleicao=false".
 linha_estado() {
   local k="$1" j
   if j="$(estado_no "$k")"; then
@@ -75,12 +67,8 @@ linha_estado() {
 
 tabela_estados() { local k; for k in ${1:-$NOS}; do linha_estado "$k"; done; }
 
-# Lider que o no K conhece (vazio se indisponivel).
 lider_de() { local j; j="$(estado_no "$1")" || return 1; [ "$(campo "$j" eleicao_em_curso)" = "false" ] || { echo "?"; return 0; }; campo "$j" lider; }
 
-# esperar_lider <lider esperado> <timeout_ms> <nos...>
-# Espera ate que TODOS os nos listados apontem o lider esperado sem eleicao em curso.
-# Imprime o tempo decorrido (ms) desde a chamada; retorna 1 em caso de timeout.
 esperar_lider() {
   local esperado="$1" limite="$2"; shift 2
   local t0 t k l todos
@@ -98,23 +86,19 @@ esperar_lider() {
   done
 }
 
-# Coleta os logs JSON dos nos (desde um instante ISO) para um arquivo .jsonl.
-coletar_logs() { # coletar_logs <desde_iso> <arquivo>
+coletar_logs() {
   docker compose logs --no-color --no-log-prefix --since "$1" rust-1 rust-2 rust-3 rust-4 2>/dev/null \
     | grep '^{' > "$2" || true
 }
 
-# Gera a linha do tempo Markdown a partir de um .jsonl.
-linha_do_tempo() { # linha_do_tempo <arquivo.jsonl> <saida.md> [titulo] [lider inicial]
+linha_do_tempo() {
   py scripts/timeline.py "$1" --titulo "${3:-Linha do tempo das eleicoes}" ${4:+--lider-inicial "$4"} > "$2"
 }
 
-# Convergencia medida nos LOGS dos nos (mais precisa que a observada pelo cliente via Nginx).
-conv_logs() { # conv_logs <arquivo.jsonl> <t_ms> <lider> [ate_ms]
+conv_logs() {
   py scripts/timeline.py "$1" --convergencia "$2" "$3" ${4:+"$4"}
 }
 
-# Garante o cluster completo, saudavel e com o lider 4 (estado de partida dos experimentos).
 garantir_cluster_base() {
   exigir_cluster
   scripts/rede.sh limpar-tudo >/dev/null 2>&1 || true

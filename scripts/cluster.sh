@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
-# cluster.sh - opera o cluster Bully (Nginx + rust-1..rust-4).
-#
-# Uso:
-#   scripts/cluster.sh subir            constroi as imagens e sobe tudo (espera ficar saudavel)
-#   scripts/cluster.sh status           docker compose ps + lider que cada no conhece
-#   scripts/cluster.sh lideres          so a tabela de lideres
-#   scripts/cluster.sh derrubar <K>     para o no rust-K (docker compose stop = queda por parada)
-#   scripts/cluster.sh matar <K>        mata o no rust-K com SIGKILL (queda abrupta)
-#   scripts/cluster.sh recuperar <K>    religa o no rust-K e espera ficar saudavel
-#   scripts/cluster.sh logs [K]         eventos do protocolo (JSON) de um no ou de todos
-#   scripts/cluster.sh parar            desliga tudo, mantendo imagens (docker compose down)
-#   scripts/cluster.sh limpar           remove conteineres, rede e imagens DO PROJETO
 source "$(dirname "$0")/lib.sh"
-uso() { awk 'NR==1{next} /^#/{sub(/^# ?/,""); print; next} {exit}' "$0"; }
+uso() {
+  cat <<'EOF'
+Uso:
+  scripts/cluster.sh subir            constroi as imagens e sobe tudo (espera ficar saudavel)
+  scripts/cluster.sh status           docker compose ps + lider que cada no conhece
+  scripts/cluster.sh lideres          so a tabela de lideres
+  scripts/cluster.sh derrubar <K>     para o no rust-K (docker compose stop = queda por parada)
+  scripts/cluster.sh matar <K>        mata o no rust-K com SIGKILL (queda abrupta)
+  scripts/cluster.sh recuperar <K>    religa o no rust-K e espera ficar saudavel
+  scripts/cluster.sh logs [K]         eventos do protocolo (JSON) de um no ou de todos
+  scripts/cluster.sh parar            desliga tudo, mantendo imagens (docker compose down)
+  scripts/cluster.sh limpar           remove conteineres, rede e imagens DO PROJETO
+EOF
+}
 
 valida_no() { [[ "${1:-}" =~ ^[1-4]$ ]] || die "informe o numero do no (1 a 4)"; }
 

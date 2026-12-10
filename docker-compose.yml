@@ -1,27 +1,14 @@
-# Trabalho Final de Sistemas Distribuidos (FEELT37802) - Cluster Rust com Eleicao Bully
-#
-#   cliente (curl) --> nginx:80 (host 127.0.0.1:${HOST_PORT:-8080})
-#                        |-- /estado, /registro ...  round-robin --> rust-1..rust-4
-#                        |-- /no/K/...               direto      --> rust-K
-#   rust-1 <-> rust-2 <-> rust-3 <-> rust-4   mensagens Bully por HTTP (rede bully_net)
-#
-# - Unica porta publicada: a do Nginx, e somente em 127.0.0.1 (nada exposto para a rede local).
-# - Os quatro nos usam a MESMA imagem; diferem apenas por NODE_ID e PEERS.
-# - IPs fixos: um no reiniciado ou reconectado (experimento de isolamento) volta com o mesmo
-#   endereco, e o Nginx nunca fica apontando para um IP antigo.
-# - O conteiner "chaos" (profile tools) nao sobe com "up": e usado sob demanda por scripts/rede.sh.
 name: bully
 
 x-logging: &logging
   driver: json-file
   options: { max-size: "10m", max-file: "3" }
 
-# Configuracao comum dos nos (ancora YAML reaproveitada pelos quatro servicos).
 x-no: &no
   build: ./rust-app
   image: bully-node:1.0.0
-  init: true                    # tini como PID 1: repassa sinais e recolhe processos
-  restart: "no"                 # quedas sao provocadas de proposito; ninguem religa sozinho
+  init: true
+  restart: "no"
   logging: *logging
   healthcheck:
     test: ["CMD", "/usr/local/bin/bully-node", "--healthcheck"]
@@ -32,10 +19,10 @@ x-no: &no
 
 x-tempos: &tempos
   PORT: "8080"
-  HEARTBEAT_MS: "${HEARTBEAT_MS:-250}"           # intervalo do batimento do lider
-  LEADER_TIMEOUT_MS: "${LEADER_TIMEOUT_MS:-900}" # silencio que dispara a suspeita
-  OK_WAIT_MS: "${OK_WAIT_MS:-400}"               # espera do Ok apos enviar Eleicao
-  COORD_WAIT_MS: "${COORD_WAIT_MS:-1500}"        # espera do Coordenador apos receber Ok
+  HEARTBEAT_MS: "${HEARTBEAT_MS:-250}"
+  LEADER_TIMEOUT_MS: "${LEADER_TIMEOUT_MS:-900}"
+  OK_WAIT_MS: "${OK_WAIT_MS:-400}"
+  COORD_WAIT_MS: "${COORD_WAIT_MS:-1500}"
 
 services:
   rust-1:
@@ -77,10 +64,8 @@ services:
   nginx:
     image: nginx:1.27-alpine
     command: ["nginx", "-c", "/etc/nginx/bully/nginx.conf", "-g", "daemon off;"]
-    ports: ["127.0.0.1:${HOST_PORT:-8080}:80"]   # UNICA porta publicada no host
+    ports: ["127.0.0.1:${HOST_PORT:-8080}:80"]
     volumes: ["./nginx:/etc/nginx/bully:ro"]
-    # So sobe depois que os quatro nos passarem no health check (evita o erro comum de
-    # "Nginx subiu antes dos nos").
     depends_on:
       rust-1: { condition: service_healthy }
       rust-2: { condition: service_healthy }
@@ -97,7 +82,6 @@ services:
     networks:
       bully_net: { ipv4_address: "${NET_PREFIX:-10.77.0}.10" }
 
-  # Ferramenta de injecao de atraso (tc netem). Nao sobe com "up" (profile tools).
   chaos:
     build: ./chaos
     image: bully-chaos:1.0.0
