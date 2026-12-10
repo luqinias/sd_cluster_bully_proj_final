@@ -77,8 +77,6 @@
 {\large Líder (entrega): \LiderEquipe\par}
 \vfill
 {\large Uberlândia, 10 de dezembro de 2026\par}
-\vspace{0.4cm}
-{\small Repositório: \url{https://github.com/luqinias/sd_cluster_bully_proj_final}\par}
 \end{titlepage}
 
 \tableofcontents
@@ -96,7 +94,7 @@ reaproveita a da Operação Sentinel \cite{sentinel} e a lógica do exemplo \arq
 por mensagens HTTP na rede, e não uma thread que troca mensagens por canais.
 
 O relatório segue as oito etapas do enunciado. \textbf{Cada afirmação aponta para um arquivo em
-\evid{}}, gerado pelos scripts do repositório. O professor pode reproduzir tudo com os comandos
+\evid{}}, gerado pelos scripts do projeto. O professor pode reproduzir tudo com os comandos
 do \arq{README.md}:
 
 \begin{center}
@@ -469,11 +467,26 @@ estado lido pela metade, e uma mensagem lenta não bloqueia as outras:
 
 \begin{lstlisting}[language=Rust]
 async fn interno_eleicao(State(app): State<Compartilhado>, Json(m): Json<Mensagem>) -> Response {
-    let (responde_ok, acao) = app.estado.lock().unwrap()          // trava ...
-        .receber_eleicao(m.de, m.eleicao.clone(), Instant::now()); // ... decide ... solta
-    app.executar(acao);   // envios (Eleicao aos maiores) em tarefas tokio, fora da trava
-    if responde_ok { Json(RespostaOk { tipo: "ok".into(), de: app.cfg.id, eleicao: m.eleicao }).into_response() }
-    else { (StatusCode::CONFLICT, "...").into_response() }
+    let (responde_ok, acao) =
+        app.estado
+            .lock()
+            .unwrap()
+            .receber_eleicao(m.de, m.eleicao.clone(), Instant::now());
+    app.executar(acao);
+    if responde_ok {
+        Json(RespostaOk {
+            tipo: "ok".into(),
+            de: app.cfg.id,
+            eleicao: m.eleicao,
+        })
+        .into_response()
+    } else {
+        (
+            StatusCode::CONFLICT,
+            "Eleicao so deve ser enviada a nos maiores\n",
+        )
+            .into_response()
+    }
 }
 \end{lstlisting}
 
@@ -597,12 +610,13 @@ O exp.~2 confirmou que perder dois nós \emph{não} dobra o tempo, porque as Ele
 enviadas em paralelo. O custo aparece em número de mensagens: o nó 1 pergunta a 2, 3 e 4; o nó 2
 pergunta a 3 e 4. No pior caso, o Bully troca $O(N^2)$ mensagens.
 
-\textbf{Exp.~1: a medida inclui o comando do Docker.} Em uma nova execução feita a partir de um clone
-limpo (10/12), quatro repetições ficaram entre 1,19 e 1,34~s, mas a quinta mediu 2,9~s e o veredito
-automático caiu para ``confere parcialmente'' (média de 1,6~s, ainda abaixo da meta de 3~s). Os
-logs explicam: o relógio parte de quando o script \emph{chama} \texttt{docker compose kill}, e o nó 4
-ainda enviou batimentos por $\approx$1,6~s depois disso. Do último batimento à vitória do nó 3 passaram
-1,32~s, como nas outras repetições. A variação é do Docker no WSL2, não do algoritmo.
+\textbf{Exp.~1: a medida inclui o comando do Docker.} Em duas novas execuções a partir de uma cópia
+limpa do projeto (10/12), uma repetição em cada saiu bem mais lenta que as demais (2,9~s e 3,4~s),
+enquanto as outras ficaram entre 1,15 e 1,39~s; o veredito automático caiu para ``confere
+parcialmente'' e ``diverge'', respectivamente. Os logs explicam: o relógio parte de quando o script
+\emph{chama} \texttt{docker compose kill}, e o nó 4 ainda enviou batimentos por 1,6 e 2,1~s depois
+disso. Do último batimento à adesão de todos ao nó 3 passaram 1,32~s nos dois casos, como nas
+outras repetições. A variação é da latência do Docker no WSL2, não do algoritmo.
 
 \textbf{Exp.~3: \emph{split-brain} confirmado.} A Figura~\ref{fig:split} mostra, a partir dos
 logs, que os nós 4 e 3 se declararam líderes ao mesmo tempo durante $\approx$10,1~s. O nó 4,
@@ -653,8 +667,7 @@ receber Eleição, Batimento nem Coordenador.
 O aprendizado é que um atraso \emph{assimétrico} (só na saída) se comporta, para o protocolo, como
 uma partição parcial. Ao remover o atraso, o primeiro batimento do 4 fez todos o readotarem.
 
-Este experimento \textbf{não é determinístico}. Ao validar o projeto a partir de um clone limpo do
-repositório, uma segunda execução registrou 2 suspeitas, 7 de 11 amostras com dois líderes e
+Este experimento \textbf{não é determinístico}. Ao validar o projeto a partir de uma cópia limpa, uma segunda execução registrou 2 suspeitas, 7 de 11 amostras com dois líderes e
 \textbf{1} contestação vencida pelo nó 4. Nessa vez, alguma mensagem chegou completa antes de a
 conexão expirar, e o veredito automático foi ``confere''. As evidências versionadas são as da
 primeira execução. A variação mostra que, sob atraso próximo dos tempos-limite, o comportamento
